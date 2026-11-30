@@ -5,8 +5,8 @@ import javax.swing.*;
 import appli.Controleur;
 
 /**
- * Frame de lancement de l'application permettant de choisir entre le mode CUI ou GUI
- * @author équipe 2: Gutu Nichita, Bleou Kessin, Ampeau Samuel, Drissi Anis, Flem Anthony
+ * Frame de lancement de l'application permettant de choisir entre le mode Decouper et Calquer
+ * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameMenu extends JFrame
 {
@@ -19,10 +19,45 @@ public class FrameMenu extends JFrame
 	private Controleur ctrl; 
 
 	/**
-	 * Panel de lancement contenant les options pour choisir entre CUI et GUI.
+	 * Panel de lancement contenant les options pour choisir entre Decouper et Calquer.
 	 */
 	private PanelMenu panelMenu;
 
+	/* ----------------- */
+	/*  Constructeur(s)  */
+	/* ----------------- */
+
+	/**
+	 * Constructeur de la classe qui crée la frame
+	 * @param ctrl
+	 */
+	public FrameMenu(Controleur ctrl)
+	{
+		this.ctrl = ctrl;
+
+		this.setTitle    ( "Sélection" );
+		this.setSize     ( 350, 250    );
+
+		/* ------------------------- */
+		/*  Création des composants  */
+		/* ------------------------- */
+		this.panelMenu = new PanelMenu( this.ctrl, this );
+
+
+		/* ------------------------------- */
+		/*  Positionnement des composants  */
+		/* ------------------------------- */
+		this.add( this.panelMenu );
+
+
+		/* --------------------------- */
+		/*  Activation des composants  */
+		/* --------------------------- */
+
+		this.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
+		this.setLocationRelativeTo( null );
+		this.setVisible( true );
+	}
 
 	
 }
