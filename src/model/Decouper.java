@@ -1,4 +1,4 @@
-package model;
+package appli.model;
 
 import java.awt.image.BufferedImage;
 import java.io.File;

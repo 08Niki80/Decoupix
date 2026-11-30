@@ -1,4 +1,4 @@
-package model;
+package appli.model;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -9,32 +9,25 @@ import javax.imageio.ImageIO;
  * BufferedImage.
  * Elle ne gére que le type RGB
  */
-public class Source
+public class Decouper
 {
-	private BufferedImage biSource = null;
-	private int           largeur;
-	private int           hauteur;
+	private Source source = null;
 
 
 	// Construit la source courante à partir de l’image contenu dans le fichier sFic
-	public Source ( String sFic )
+	public Decouper( String nomFic )
 	{	
-		try {
-			this.biSource = ImageIO.read(new File(sFic));
-			this.largeur = biSource.getWidth();
-			this.hauteur = biSource.getHeight();
+		this.source = new Source(nomFic);
 
-		} catch (Exception e) {
-			System.out.println(e.getMessage());
-		}
+		
 	}
 
 	// Construit la source courante d'une largeur et hauteur données
-	public Source ( int largeur, int hauteur )
+	public Decouper ( int largeur, int hauteur )
 	{
-		this.biSource = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
-		this.largeur = this.biSource.getWidth();
-		this.hauteur = this.biSource.getHeight();
+		this.source = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
+		this.largeur = this.source.getWidth();
+		this.hauteur = this.source.getHeight();
 	}
 
 	// retourne la couleur au pixel x y
@@ -47,7 +40,7 @@ public class Source
 			return null;
 
 		// Masque & 0x00FFFFFF pour ne garder que RGB (Noir = 0, Blanc = 16 777 215)
-		return this.biSource.getRGB(x, y) & 0x00FFFFFF;
+		return this.source.getRGB(x, y) & 0x00FFFFFF;
 	}
 
 	// retourne la largeur de l'image
@@ -69,7 +62,7 @@ public class Source
 		{			
 			// Force l'opacité à 100% (0xFF000000) si aucun canal Alpha n'est fourni
 			int couleurARGB = (couleur & 0xFF000000) == 0 ? (0xFF000000 | couleur) : couleur;
-			this.biSource.setRGB(x, y, couleurARGB);
+			this.source.setRGB(x, y, couleurARGB);
 			return true;
 		}
 		return false;
@@ -80,7 +73,7 @@ public class Source
 	public boolean sauvegarder ( String fic )
 	{
 		try {
-			if (ImageIO.write(this.biSource, "png",new File( fic)))
+			if (ImageIO.write(this.source, "png",new File( fic)))
 				return true;
 		} 
 		catch (Exception e) {
