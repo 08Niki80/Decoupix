@@ -4,8 +4,8 @@ import java.io.File;
 
 public class Decoupeur
 {
-	private final Source source;
-	private final File fichierSource;
+	private Source source;
+	private File fichierSource;
 	private int numeroImagette = 1;
 
 	public Decoupeur(String nomFic)
@@ -14,12 +14,9 @@ public class Decoupeur
 		this.fichierSource = new File(nomFic).getAbsoluteFile();
 	}
 
-	public File Imagette(int x1, int x2, int y1, int y2, Integer couleur)
+	public File Imagette(int x1, int x2, int y1, int y2, int largeurDim, int hauteurDim, String nomBase, int nbZero, String dossierSortie)
 	{
-		if (couleur == null)
-		{
-			throw new IllegalArgumentException("La couleur du fond ne peut pas être nulle.");
-		}
+		Integer couleur = source.getCouleur(x1, y1) & 0x00FFFFFF;
 
 		int largeur = source.getLargeur();
 		int hauteur = source.getHauteur();
@@ -109,26 +106,20 @@ public class Decoupeur
 			}
 		}
 
-		return sauvegarderImagette(imagette);
+		return sauvegarderImagette(imagette, nomBase,  nbZero,  dossierSortie);
 	}
 
-	private File sauvegarderImagette(Source imagette)
+	private File sauvegarderImagette(Source imagette, String nomBase, int nbZero, String dossierSortie)
 	{
-		File dossierSortie = fichierSource.getParentFile();
 		File fichierImagette;
 		int numero;
-		do
-		{
-			numero = numeroImagette++;
-			fichierImagette = new File(dossierSortie, "imagette_" + numero + ".png");
-		}
-		while (fichierImagette.exists());
-
-		String nomSansNumero = new File(dossierSortie, "imagette").getPath();
-		if (!imagette.sauvegarder(nomSansNumero, numero + ".png"))
-		{
-			throw new IllegalStateException("Impossible de sauvegarder l’imagette : " + fichierImagette);
-		}
+		
+		numero = numeroImagette++;
+		String nomFichier = nomBase + String.format("%0" + nbZero + "d", numero) + ".png";
+		fichierImagette = new File(dossierSortie, nomFichier);
+		imagette.sauvegarder(dossierSortie,nomFichier);
+			
+		
 
 		return fichierImagette;
 	}
