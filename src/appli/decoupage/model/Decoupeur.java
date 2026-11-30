@@ -1,4 +1,4 @@
-package appli.model;
+package appli.decoupage.model;
 
 import java.io.File;
 

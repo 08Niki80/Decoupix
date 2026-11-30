@@ -89,7 +89,8 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	public boolean isPipette() { return this.panelParametres.isPipette(); }
+	public String getNomFichier  () { return this.panelParametres.getNomFichier  (); }
+	public String getNumerotation() { return this.panelParametres.getNumerotation(); }
 
 
 	/* ----------------- */
@@ -103,11 +104,6 @@ public class FrameDecoupe extends JFrame
 	public void enregistrerSelection()
 	{
 		this.panelDecoupe.enregistrerSelection();
-	}
-
-	public void afficherCouleurFond( Color couleur )
-	{
-		this.panelParametres.setCouleurFond( couleur );
 	}
 
 	public void afficherStatut( String message )
