@@ -113,9 +113,12 @@ public class Decoupeur
 	{
 		File fichierImagette;
 		int numero;
+		
 		numero = numeroImagette++;
 		String nomFichier = nomBase + String.format("%0" + nbZero + "d", numero) + ".png";
 		fichierImagette = new File(dossierSortie, nomFichier);
+		imagette.sauvegarder(dossierSortie,nomFichier);
+			
 		
 
 		return fichierImagette;
