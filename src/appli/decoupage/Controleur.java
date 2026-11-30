@@ -3,8 +3,8 @@ package appli.decoupage;
 import java.io.File;
 
 import appli.decoupage.ihm.FrameDecoupe;
-import appli.decoupage.metier.Decoupeur;
 import appli.menu.ihm.FrameMenu;
+import appli.model.Decoupeur;
 
 public class Controleur
 {
@@ -28,9 +28,8 @@ public class Controleur
         this.decoupeur = new Decoupeur(nomFic);
     }
 
-    public File selectionZone(int x1, int x2, int y1, int y2, int largeur,
-                              int hauteur, String nomBase, int nbZeros, String dossierCible)
+    public File selectionZone(int x1, int x2, int y1, int y2, Integer couleurFond)
     {
-        return this.decoupeur.Imagette(x1, x2, y1, y2, largeur, hauteur, nomBase, nbZeros, dossierCible);
+        return this.decoupeur.Imagette(x1, x2, y1, y2, couleurFond);
     }
 }

@@ -17,7 +17,7 @@ import java.io.IOException;
 import appli.decoupage.Controleur;
 
 /**
- * Affiche l'image en taille réelle (dans un JScrollPane) et permet de tracer la zone à découper
+ * Affiche l'image en taille réelle (dans un JScrollPane), gère la pipette et le tracé de la zone à découper
  * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDecoupe extends JPanel
@@ -29,6 +29,9 @@ public class PanelDecoupe extends JPanel
 	private FrameDecoupe frameMere;
 
 	private BufferedImage image;
+
+	/** Couleur du fond prise avec la pipette (RGB), null tant qu'elle n'est pas choisie. */
+	private Integer couleurFond;
 
 	/** Rectangle en cours de tracé. */
 	private Point debut;
@@ -76,8 +79,10 @@ public class PanelDecoupe extends JPanel
 		}
 
 		this.ctrl.chargerImage( fichier.getAbsolutePath() );
-		this.selDebut = null;
-		this.selFin   = null;
+		this.selDebut    = null;
+		this.selFin      = null;
+		this.couleurFond = null;
+		this.frameMere.afficherCouleurFond( null );
 
 		this.revalidate();   // nouvelle taille -> scrollbars
 		this.repaint();
@@ -127,24 +132,21 @@ public class PanelDecoupe extends JPanel
 	 */
 	public void enregistrerSelection()
 	{
-		String nom   = this.frameMere.getNomFichier  ();
-		String zeros = this.frameMere.getNumerotation();
-		File   fichier;
+		File fichier;
 
-		if ( this.selDebut == null || nom.isEmpty() || !zeros.matches( "0+" ) )
+		if ( this.couleurFond == null || this.selDebut == null )
 		{
 			JOptionPane.showMessageDialog( this.frameMere,
-			                               "Tracez d'abord une sélection en partant du fond, indiquez un nom "
-			                             + "et une numérotation composée de 0 (exemple : 000).",
+			                               "Choisissez d'abord la couleur du fond avec la pipette, "
+			                             + "puis tracez un rectangle autour d'une diapo.",
 			                               "Erreur", JOptionPane.ERROR_MESSAGE );
 			return;
 		}
 
 		try
 		{
-			// largeur / hauteur à 0 : le redimensionnement n'est pas encore géré
-			fichier = this.ctrl.selectionZone( this.selDebut.x, this.selFin.x, this.selDebut.y, this.selFin.y, 0, 0,
-			                                   nom, zeros.length(), System.getProperty( "user.dir" ) );
+			fichier = this.ctrl.selectionZone( this.selDebut.x, this.selFin.x, this.selDebut.y, this.selFin.y,
+			                                   this.couleurFond );
 			this.frameMere.afficherStatut( "Enregistré : " + fichier.getName() );
 
 			this.selDebut = null;
@@ -166,7 +168,20 @@ public class PanelDecoupe extends JPanel
 	{
 		public void mousePressed( MouseEvent e )
 		{
-			if ( PanelDecoupe.this.image == null || !SwingUtilities.isLeftMouseButton( e ) ) return;
+			BufferedImage image = PanelDecoupe.this.image;
+
+			if ( image == null || !SwingUtilities.isLeftMouseButton( e ) ) return;
+
+			// Pipette : on prend la couleur du pixel cliqué comme couleur du fond
+			if ( PanelDecoupe.this.frameMere.isPipette() )
+			{
+				if ( e.getX() < image.getWidth() && e.getY() < image.getHeight() )
+				{
+					PanelDecoupe.this.couleurFond = image.getRGB( e.getX(), e.getY() ) & 0x00FFFFFF;
+					PanelDecoupe.this.frameMere.afficherCouleurFond( new Color( PanelDecoupe.this.couleurFond ) );
+				}
+				return;
+			}
 
 			PanelDecoupe.this.debut   = e.getPoint();
 			PanelDecoupe.this.courant = e.getPoint();
@@ -190,9 +205,8 @@ public class PanelDecoupe extends JPanel
 			PanelDecoupe.this.debut   = null;
 			PanelDecoupe.this.courant = null;
 
-			// on retient la sélection si c'est un vrai rectangle qui part de l'image (le point de départ donne la couleur du fond)
-			if ( debut.x != e.getX() && debut.y != e.getY()
-			  && debut.x < PanelDecoupe.this.image.getWidth() && debut.y < PanelDecoupe.this.image.getHeight() )
+			// on retient la sélection si c'est un vrai rectangle
+			if ( debut.x != e.getX() && debut.y != e.getY() )
 			{
 				PanelDecoupe.this.selDebut = debut;
 				PanelDecoupe.this.selFin   = e.getPoint();

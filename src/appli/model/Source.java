@@ -1,4 +1,4 @@
-package appli.decoupage.metier;
+package appli.model;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
