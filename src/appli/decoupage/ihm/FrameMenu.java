@@ -2,7 +2,7 @@ package appli.ihm;
 
 import javax.swing.*;
 
-import appli.Controleur;
+import appli.decoupage.Controleur;
 
 /**
  * Frame de lancement de l'application permettant de choisir entre le mode CUI ou GUI
