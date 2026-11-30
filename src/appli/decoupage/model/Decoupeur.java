@@ -4,8 +4,8 @@ import java.io.File;
 
 public class Decoupeur
 {
-	private final Source source;
-	private final File fichierSource;
+	private Source source;
+	private File fichierSource;
 	private int numeroImagette = 1;
 
 	public Decoupeur(String nomFic)
