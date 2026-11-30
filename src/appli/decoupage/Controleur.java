@@ -15,6 +15,7 @@ public class Controleur
     private FrameDecoupe frameDecoupe;
     private Decoupeur decoupeur;
 
+
     public Controleur(FrameMenu frameMenu) 
     {
         this.frameMenu = frameMenu;
@@ -22,10 +23,12 @@ public class Controleur
     }
 
     public void initDecouper() 
+
     {
         this.frameMenu.dispose();
         this.frameDecoupe = new FrameDecoupe(this);
     }
+
 
     public BufferedImage chargerImage(String nomFic)
     {
@@ -53,3 +56,4 @@ public class Controleur
         this.decoupeur.selectionZone(x1, x2, y1, y2, largeur, hauteur, nomBase, nbZeros, dossierCible);
     }
 }
+
