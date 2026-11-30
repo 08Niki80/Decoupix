@@ -1,8 +1,8 @@
-package appli.ihm;
+package appli.menu.ihm;
 
 import javax.swing.*;
 
-import appli.Controleur;
+import appli.menu.Controleur;
 
 /**
  * Frame de lancement de l'application permettant de choisir entre le mode Decouper et Calquer
