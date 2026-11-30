@@ -3,21 +3,27 @@ package appli;
 
 
 import appli.ihm.FrameMenu;
+import appli.model.Decouper;
 
-public class Controleur {
+public class Controleur 
+{
+    private FrameMenu frameMenu;
+    private Decoupeur decoupeur;
 
-    private FrameMenu frameMenu ;
-
-    public Controleur (){
-        this.frameMenu = new FrameMenu(this);
+    public Controleur(FrameMenu frame, Decoupeur decoupeur)
+    {
+        this.frameMenu = new FrameMenu();
+        
     }
 
-    public void initCalquer (){
 
-    }
+    /*public void initCalquer (){
+
+    }*/
 
     public void initDecouper(){
-
+        this.frameMenu.dispose();
+        this.frameDecoupe = new FrameDecoupe(this);
     }
 
     public static void main(String[] args) {
