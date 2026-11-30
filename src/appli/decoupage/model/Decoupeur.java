@@ -113,19 +113,10 @@ public class Decoupeur
 	{
 		File fichierImagette;
 		int numero;
-		do
-		{
-			numero = numeroImagette++;
-			String nomFichier = nomBase + String.format("%0" + nbZero + "d", numero) + ".png";
-			fichierImagette = new File(dossierSortie, nomFichier);
-		}
-		while (fichierImagette.exists());
-
-		String nomSansNumero = new File(dossierSortie, "imagette").getPath();
-		if (!imagette.sauvegarder(nomSansNumero, numero + ".png"))
-		{
-			throw new IllegalStateException("Impossible de sauvegarder l’imagette : " + fichierImagette);
-		}
+		numero = numeroImagette++;
+		String nomFichier = nomBase + String.format("%0" + nbZero + "d", numero) + ".png";
+		fichierImagette = new File(dossierSortie, nomFichier);
+		
 
 		return fichierImagette;
 	}
