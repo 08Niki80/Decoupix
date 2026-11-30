@@ -77,10 +77,10 @@ public class Source
 
 	// sauvegarde biSource dans un fichier fic au format png
 	// le fichier fic est passé avec son extension
-	public boolean sauvegarder ( String fic )
+	public boolean sauvegarder ( String fic , String numero)
 	{
 		try {
-			if (ImageIO.write(this.biSource, "png",new File( fic)))
+			if (ImageIO.write(this.biSource, "png",new File( fic + "_" + numero)))
 				return true;
 		} 
 		catch (Exception e) {
