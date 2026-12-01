@@ -1,12 +1,12 @@
-package appli.ihm;
+package appli.menu.ihm;
 
 import javax.swing.*;
+
+import appli.menu.Controleur;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.event.*;
-
-import appli.Controleur;
 
 /**
  * Panel de la frame de lancement de l'application
@@ -92,7 +92,7 @@ public class PanelMenu extends JPanel implements ActionListener
 		if ( e.getSource() == this.btnDecouper )
 			this.ctrl.initDecouper();
 
-		if ( e.getSource() == this.btnCalquer )
-			this.ctrl.initCalquer();
+		/*if ( e.getSource() == this.btnCalquer )
+			this.ctrl.initCalquer();*/
 	}
 }
