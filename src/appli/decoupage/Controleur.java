@@ -1,5 +1,6 @@
 package appli.decoupage;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 
 import appli.decoupage.ihm.FrameDecoupe;
@@ -23,14 +24,51 @@ public class Controleur
         this.frameDecoupe = new FrameDecoupe(this);
     }
 
-    public void chargerImage(String nomFic)
+    /** Charge l'image : retourne faux si ce n'est pas une image lisible (l'image en cours est alors gardée). */
+    public boolean chargerImage(String nomFic)
     {
-        this.decoupeur = new Decoupeur(nomFic);
+        Decoupeur nouveau = new Decoupeur(nomFic);
+
+        if (nouveau.getImage() == null)
+            return false;
+
+        this.decoupeur = nouveau;
+        return true;
     }
 
-    public File selectionZone(int x1, int x2, int y1, int y2, int largeur,
+    /** Numéro du prochain fichier enregistré (1 si aucune image). */
+    public int getProchainNumero()
+    {
+        return this.decoupeur == null ? 1 : this.decoupeur.getNumeroImagette();
+    }
+
+    /** Image actuellement manipulée (null si aucune image ou chargement raté). */
+    public BufferedImage getImage()
+    {
+        return this.decoupeur == null ? null : this.decoupeur.getImage();
+    }
+
+    /** Pipette : couleur RGB du pixel, null si hors de l'image. */
+    public Integer getCouleur(int x, int y)
+    {
+        return this.decoupeur == null ? null : this.decoupeur.getCouleur(x, y);
+    }
+
+    /** Pot de peinture : vrai si l'image a été modifiée. */
+    public boolean remplir(int x, int y, int couleur)
+    {
+        return this.decoupeur != null && this.decoupeur.remplir(x, y, couleur);
+    }
+
+    /** Annule le dernier coup de pot de peinture : vrai si quelque chose a été annulé. */
+    public boolean annuler()
+    {
+        return this.decoupeur != null && this.decoupeur.annuler();
+    }
+
+    public File selectionZone(int x1, int x2, int y1, int y2, int couleurFond, int largeur,
                               int hauteur, String nomBase, int nbZeros, String dossierCible)
     {
-        return this.decoupeur.Imagette(x1, x2, y1, y2, largeur, hauteur, nomBase, nbZeros, dossierCible);
+        return this.decoupeur.Imagette(x1, x2, y1, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierCible);
     }
 }
