@@ -1,20 +1,18 @@
 package appli.decoupage.ihm;
 
-import javax.swing.*;
-
-import java.awt.BorderLayout;
-import java.awt.Point;
-import java.io.File;
-
 import appli.decoupage.Controleur;
 import appli.menu.ihm.MenuBarre;
 import appli.utils.Dialogues;
 import appli.utils.OutilMain;
+import java.awt.BorderLayout;
+import java.awt.Point;
+import java.io.File;
+import javax.swing.*;
 
 /**
  * Frame du mode Découpe : l'image au centre, les outils et l'enregistrement à droite,
  * et une ligne de message en bas
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameDecoupe extends JFrame
 {
@@ -96,7 +94,7 @@ public class FrameDecoupe extends JFrame
 	{
 		this.panelOutils.setCouleurFond( rgb );
 		this.afficherMessage( String.format( "Couleur du fond : #%06X.", rgb & 0xFFFFFF )
-		                    + " Étape 2 : tracez un rectangle autour d'un sprite avec la Sélection." );
+		                    + " Étape 2 : tracez un rectangle autour d'une imagette avec la Sélection." );
 	}
 
 	public void majCurseur      ( Outil outil ) { this.panelDecoupe.majCurseur( outil ); }

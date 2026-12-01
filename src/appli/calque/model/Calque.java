@@ -11,7 +11,7 @@ import appli.utils.Source;
  * Un calque : une image transparente de la taille de l'image de fond, sur laquelle on décalque.
  * Chaque clic place un point, relié au point précédent par un trait.
  * Les états précédents sont gardés pour pouvoir annuler (20 au maximum, pour ne pas remplir la mémoire).
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Calque
 {

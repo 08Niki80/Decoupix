@@ -1,16 +1,15 @@
 package appli.decoupage.ihm;
 
-import javax.swing.*;
-
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import javax.swing.*;
 
 /**
- * Aperçu du dernier sprite enregistré, agrandi ou réduit pour tenir dans un carré de 96 x 96 pixels
- * sans être déformé. Le fond blanc laisse voir les parties transparentes du sprite.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Aperçu de la dernière imagette enregistré, agrandi ou réduit pour tenir dans un carré de 96 x 96 pixels
+ * sans être déformé. Le fond blanc laisse voir les parties transparentes de l'imagette.
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelApercu extends JPanel
 {
@@ -49,8 +48,8 @@ public class PanelApercu extends JPanel
 	/*  Autres méthodes  */
 	/* ----------------- */
 	/*
-	 * Le sprite est dessiné au centre, à l'échelle qui le fait tenir dans le carré :
-	 * la plus petite des deux règles de trois (en largeur et en hauteur), pour ne pas le déformer.
+	 * L'imagette est dessinée au centre, à l'échelle qui la fait tenir dans le carré :
+	 * la plus petite des deux règles de trois (en largeur et en hauteur), pour ne pas la déformer.
 	 */
 	public void paintComponent( Graphics g )
 	{

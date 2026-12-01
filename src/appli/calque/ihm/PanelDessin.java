@@ -1,23 +1,21 @@
 package appli.calque.ihm;
 
-import javax.swing.*;
-
+import appli.calque.Controleur;
+import appli.utils.Icones;
+import appli.utils.OutilMain;
+import appli.utils.Point;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
-
-import appli.calque.Controleur;
-import appli.utils.Icones;
-import appli.utils.OutilMain;
-import appli.utils.Point;
+import javax.swing.*;
 
 /**
  * Affiche l'image de fond, puis par-dessus les calques visibles, avec un zoom.
  * Clic gauche : applique l'outil (crayon ou pot) sur le calque actif. Clic droit : termine le trait.
  * Les points sont en coordonnées de l'image : pixel = position de la souris / zoom.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDessin extends JPanel
 {

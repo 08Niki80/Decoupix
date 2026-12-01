@@ -1,12 +1,11 @@
 package appli.menu.ihm;
 
-import javax.swing.*;
-
 import appli.menu.Controleur;
+import javax.swing.*;
 
 /**
  * Frame de lancement de l'application permettant de choisir entre le mode Decouper et Calquer
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameMenu extends JFrame
 {

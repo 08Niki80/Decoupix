@@ -17,7 +17,7 @@ import appli.utils.Icones;
  * En haut : ajouter un calque (+), supprimer le calque actif (poubelle), et un oeil pour cacher l'image de fond
  * (pour ne voir que son dessin).
  * En bas : copier, coller (ajoute au dessin du calque actif) et vider le calque actif (balai).
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelCalques extends JPanel implements ActionListener
 {

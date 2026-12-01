@@ -1,12 +1,11 @@
 package appli.calque.ihm;
 
-import javax.swing.*;
-
 import java.awt.event.*;
+import javax.swing.*;
 
 /**
  * Barre de menus du mode Calque (copie de celle du mode Découpe, adaptée aux calques)
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class MenuBarre extends JMenuBar implements ActionListener
 {

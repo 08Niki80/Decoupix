@@ -6,7 +6,7 @@ package appli.decoupage.ihm;
  * PIPETTE pour choisir la couleur du fond,
  * POT pour remplir une zone avec la couleur du pot,
  * MAIN pour déplacer l'image dans la fenêtre
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public enum Outil
 {

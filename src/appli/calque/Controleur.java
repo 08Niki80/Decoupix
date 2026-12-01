@@ -1,15 +1,14 @@
 package appli.calque;
 
-import java.awt.image.BufferedImage;
-
 import appli.calque.ihm.FrameCalque;
 import appli.calque.model.Calqueur;
-import appli.utils.Point;
 import appli.menu.ihm.FrameMenu;
+import appli.utils.Point;
+import java.awt.image.BufferedImage;
 
 /**
  * Contrôleur du mode Calque : fait le lien entre la fenêtre et le Calqueur
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Controleur
 {

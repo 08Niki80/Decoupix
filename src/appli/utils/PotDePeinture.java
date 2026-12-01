@@ -7,7 +7,7 @@ import java.util.Queue;
  * Pot de peinture : remplit la zone de pixels voisins de même couleur que le pixel cliqué.
  * Remplissage avec une file (comme TP2 RemplirZone.peindreFile) plutôt qu'en récursif,
  * qui ferait déborder la pile sur une grande zone.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PotDePeinture
 {

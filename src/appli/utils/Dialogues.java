@@ -1,14 +1,13 @@
 package appli.utils;
 
-import javax.swing.*;
-
 import java.awt.Component;
 import java.io.File;
+import javax.swing.*;
 
 /**
  * Boîtes de dialogue communes aux modes Découpe et Calque :
  * choisir l'image à ouvrir et afficher une erreur
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Dialogues
 {

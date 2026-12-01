@@ -1,21 +1,19 @@
 package appli.decoupage.ihm;
 
-import javax.swing.*;
-
+import appli.decoupage.Controleur;
+import appli.utils.Dialogues;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.event.*;
 import java.io.File;
-
-import appli.decoupage.Controleur;
-import appli.utils.Dialogues;
+import javax.swing.*;
 
 /**
  * Nom et numérotation des fichiers, redimensionnement, bouton qui enregistre la sélection
- * et aperçu du dernier sprite enregistré
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * et aperçu de la derniere imagette enregistrée
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelEnregistrement extends JPanel implements ActionListener
 {
@@ -81,7 +79,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 		panelCentreApercu.add( this.panelApercu );
 
-		panelBas.add( new JLabel( "Dernier sprite enregistré :" ), BorderLayout.NORTH  );
+		panelBas.add( new JLabel( "Dernière imagette enregistré :" ), BorderLayout.NORTH  );
 		panelBas.add( panelCentreApercu                                , BorderLayout.CENTER );
 
 		this.add( panelChamps        , BorderLayout.NORTH  );
@@ -175,7 +173,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 			                                   largeur, hauteur, nom, zeros.length(), System.getProperty( "user.dir" ) );
 
 			this.panelApercu.setImage( this.ctrl.getDerniereImagette() );
-			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() + ". Tracez la sélection du sprite suivant." );
+			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() + ". Tracez la sélection de l'imagette suivant." );
 			this.frameMere.effacerSelection();
 		}
 		catch ( RuntimeException ex )

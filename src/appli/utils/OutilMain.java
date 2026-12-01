@@ -1,14 +1,13 @@
 package appli.utils;
 
-import javax.swing.JScrollPane;
-
 import java.awt.event.MouseEvent;
+import javax.swing.JScrollPane;
 
 /**
  * Outil Main, commun aux modes Découpe et Calque : glisser la souris déplace l'image dans la fenêtre.
  * On décale les barres de défilement du JScrollPane de la distance parcourue par la souris.
  * La position de la souris est prise sur l'écran, car celle sur le panel change pendant que l'image bouge.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class OutilMain
 {

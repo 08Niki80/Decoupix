@@ -1,17 +1,15 @@
 package appli.decoupage.ihm;
 
-import javax.swing.*;
-
+import appli.utils.Couleurs;
+import appli.utils.Icones;
 import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.*;
-
-import appli.utils.Couleurs;
-import appli.utils.Icones;
+import javax.swing.*;
 
 /**
  * Choix de l'outil (sélection, pipette, pot de peinture, main), couleurs du pot et du fond, et zoom
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelOutils extends JPanel implements ActionListener
 {

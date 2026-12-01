@@ -1,19 +1,17 @@
 package appli.calque.ihm;
 
-import javax.swing.*;
-
-import java.awt.BorderLayout;
-import java.awt.event.*;
-import java.io.File;
-
 import appli.calque.Controleur;
 import appli.utils.Dialogues;
 import appli.utils.OutilMain;
+import java.awt.BorderLayout;
+import java.awt.event.*;
+import java.io.File;
+import javax.swing.*;
 
 /**
  * Frame du mode Calque : l'image et ses calques au centre, les outils et les calques à droite,
  * et une ligne de message en bas
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameCalque extends JFrame
 {

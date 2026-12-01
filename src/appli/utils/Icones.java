@@ -1,19 +1,18 @@
 package appli.utils;
 
-import javax.imageio.ImageIO;
-import javax.swing.ImageIcon;
-
 import java.awt.Cursor;
 import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
 
 /**
  * Icônes des modes Découpe et Calque, chargées depuis le dossier "icones/"
  * (à la racine du projet, là où on lance java). Elles servent d'icône sur les boutons et de curseur de souris.
  * Si une image manque, le bouton n'a pas d'icône et on garde le curseur standard de Java.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Icones
 {

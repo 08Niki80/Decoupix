@@ -1,23 +1,21 @@
 package appli.decoupage.ihm;
 
-import javax.swing.*;
-
+import appli.decoupage.Controleur;
+import appli.utils.Icones;
+import appli.utils.OutilMain;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
-
-import appli.decoupage.Controleur;
-import appli.utils.Icones;
-import appli.utils.OutilMain;
+import javax.swing.*;
 
 /**
  * Affiche l'image avec un zoom et applique l'outil choisi :
  * sélection de la zone à découper, pipette ou pot de peinture.
  * Les points sont en coordonnées de l'image : pixel = position de la souris / zoom.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDecoupe extends JPanel
 {

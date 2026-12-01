@@ -1,16 +1,14 @@
 package appli.menu.ihm;
 
-import javax.swing.*;
-
 import appli.menu.Controleur;
-
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.event.*;
+import javax.swing.*;
 
 /**
  * Panel de la frame de lancement de l'application
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelMenu extends JPanel implements ActionListener 
 {

@@ -11,7 +11,7 @@ import appli.utils.Source;
  * Image de fond à décalquer, la liste de ses calques (un seul au départ, on peut en ajouter autant qu'on veut)
  * et le calque copié (presse-papier).
  * On retient s'il y a des modifications pas encore enregistrées, pour prévenir avant de les perdre.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Calqueur
 {

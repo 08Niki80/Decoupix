@@ -4,7 +4,7 @@ import appli.menu.ihm.FrameMenu;
 
 /**
  * Contrôleur du menu de lancement : lance le mode Découper ou le mode Calquer
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Controleur {
 

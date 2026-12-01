@@ -1,11 +1,10 @@
 package appli.decoupage;
 
-import java.awt.image.BufferedImage;
-import java.io.File;
-
 import appli.decoupage.ihm.FrameDecoupe;
 import appli.decoupage.model.Decoupeur;
 import appli.menu.ihm.FrameMenu;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 public class Controleur
 {
@@ -66,7 +65,7 @@ public class Controleur
         return this.decoupeur.Imagette(x1, x2, y1, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierCible);
     }
 
-    /** Dernier sprite enregistré (null si aucun), pour l'aperçu. */
+    /** Derniere imagette enregistré (null si aucun), pour l'aperçu. */
     public BufferedImage getDerniereImagette()
     {
         return this.decoupeur == null ? null : this.decoupeur.getDerniereImagette();

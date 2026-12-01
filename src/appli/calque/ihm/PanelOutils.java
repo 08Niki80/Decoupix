@@ -1,17 +1,15 @@
 package appli.calque.ihm;
 
-import javax.swing.*;
-
+import appli.utils.Couleurs;
+import appli.utils.Icones;
 import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.*;
-
-import appli.utils.Couleurs;
-import appli.utils.Icones;
+import javax.swing.*;
 
 /**
  * Choix de l'outil (crayon, pot de peinture, gomme, main), bouton pour finir le trait, couleur, épaisseur du trait et zoom
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelOutils extends JPanel implements ActionListener
 {
@@ -63,7 +61,7 @@ public class PanelOutils extends JPanel implements ActionListener
 		this.btnMain   = new JToggleButton( "Main"           , Icones.icone( "main.png"   )       );
 		groupeOutils   = new ButtonGroup();
 
-		this.btnFinirTrait = new JButton( "Finir le trait" );
+		this.btnFinirTrait = new JButton( "Finir le trait (clic droit)" );
 		this.btnFinirTrait.setEnabled( false );
 
 		panelCouleur    = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
