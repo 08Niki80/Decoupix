@@ -8,8 +8,6 @@ et comme icône sur les boutons d'outils. Une image absente est remplacée par l
 | `selection.png`   | Sélection                    | centre                               |
 | `pipette.png`     | Pipette                      | coin bas gauche (pointe)             |
 | `pot.png`         | Pot de peinture              | coin bas gauche (goutte)             |
-| `main.png`        | Main (ouverte)               | centre                               |
-| `main_fermee.png` | Main pendant le déplacement  | centre                               |
 
 - Format PNG avec fond transparent, idéalement **32 x 32 pixels** (taille des curseurs du système ;
   une autre taille est redimensionnée et peut devenir floue).

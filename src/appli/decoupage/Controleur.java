@@ -36,12 +36,6 @@ public class Controleur
         return true;
     }
 
-    /** Numéro du prochain fichier enregistré (1 si aucune image). */
-    public int getProchainNumero()
-    {
-        return this.decoupeur == null ? 1 : this.decoupeur.getNumeroImagette();
-    }
-
     /** Image actuellement manipulée (null si aucune image ou chargement raté). */
     public BufferedImage getImage()
     {

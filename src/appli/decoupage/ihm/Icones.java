@@ -22,77 +22,52 @@ public class Icones
 	/* ------------- */
 	private static final String DOSSIER = "icones";
 
-	private Icones() {}
-
 
 	/* ----------------- */
 	/*  Méthodes         */
 	/* ----------------- */
-	/**
-	 * Curseur de souris de l'outil.
-	 * Point actif = pixel qui "clique", en proportion de la taille de l'image
-	 * (0, 0 = coin haut gauche ; 0.5, 0.5 = centre ; 0, 1 = coin bas gauche).
-	 */
-	public static Cursor curseur( Outil outil )
-	{
-		return switch ( outil )
-		{
-			case PIPETTE -> Icones.creerCurseur( "pipette.png"  , 0.0, 1.0, Cursor.CROSSHAIR_CURSOR );   // pointe en bas à gauche
-			case POT     -> Icones.creerCurseur( "pot.png"      , 0.0, 1.0, Cursor.HAND_CURSOR      );   // goutte en bas à gauche
-			case MAIN    -> Icones.creerCurseur( "main.png"     , 0.5, 0.5, Cursor.HAND_CURSOR      );   // centre
-			default      -> Icones.creerCurseur( "selection.png", 0.5, 0.5, Cursor.CROSSHAIR_CURSOR );   // centre du viseur
-		};
-	}
-
-	/** Curseur pendant qu'on déplace l'image (main fermée). */
-	public static Cursor curseurMainFermee()
-	{
-		return Icones.creerCurseur( "main_fermee.png", 0.5, 0.5, Cursor.MOVE_CURSOR );
-	}
-
-	/** Icône de l'outil pour les boutons (null si l'image manque : le bouton n'a alors que son texte). */
+	/* Icône de l'outil pour son bouton (null si l'image manque : le bouton n'a alors que son texte). */
 	public static ImageIcon icone( Outil outil )
 	{
-		BufferedImage image = switch ( outil )
-		{
-			case PIPETTE -> Icones.charger( "pipette.png"   );
-			case POT     -> Icones.charger( "pot.png"       );
-			case MAIN    -> Icones.charger( "main.png"      );
-			default      -> Icones.charger( "selection.png" );
-		};
+		BufferedImage image = Icones.charger( outil );
 
 		if ( image == null ) return null;
+
 		return new ImageIcon( image );
 	}
 
-	/** Crée un curseur à partir d'une image du dossier, ou retourne le curseur standard si elle manque. */
-	private static Cursor creerCurseur( String nomFichier, double xActif, double yActif, int curseurStandard )
+	/*
+	 * Curseur de la souris pour l'outil.
+	 * Le point actif (le pixel qui "clique") est au centre pour la sélection,
+	 * et en bas à gauche pour la pointe de la pipette et la goutte du pot.
+	 */
+	public static Cursor curseur( Outil outil )
 	{
-		BufferedImage image = Icones.charger( nomFichier );
+		BufferedImage image = Icones.charger( outil );
 		Point         pointActif;
 
-		if ( image == null ) return Cursor.getPredefinedCursor( curseurStandard );
+		if ( image == null ) return Cursor.getPredefinedCursor( Cursor.CROSSHAIR_CURSOR );
 
-		pointActif = new Point( (int) ( xActif * ( image.getWidth () - 1 ) ),
-		                        (int) ( yActif * ( image.getHeight() - 1 ) ) );
+		if ( outil == Outil.SELECTION ) pointActif = new Point( image.getWidth() / 2, image.getHeight() / 2 );
+		else                            pointActif = new Point( 0, image.getHeight() - 1 );
 
-		return Toolkit.getDefaultToolkit().createCustomCursor( image, pointActif, nomFichier );
+		return Toolkit.getDefaultToolkit().createCustomCursor( image, pointActif, outil.name() );
 	}
 
-	/** Lit une image du dossier des icônes (null si le fichier n'existe pas ou n'est pas une image). */
-	private static BufferedImage charger( String nomFichier )
+	/* Lit l'image de l'outil dans le dossier des icônes (null si elle manque ou est illisible). */
+	private static BufferedImage charger( Outil outil )
 	{
-		File fichier = new File( DOSSIER, nomFichier );
+		String nomFichier = "selection.png";
 
-		if ( !fichier.exists() ) return null;
+		if ( outil == Outil.PIPETTE ) nomFichier = "pipette.png";
+		if ( outil == Outil.POT     ) nomFichier = "pot.png";
 
 		try
 		{
-			return ImageIO.read( fichier );
+			return ImageIO.read( new File( DOSSIER, nomFichier ) );
 		}
 		catch ( Exception e )
 		{
-			System.out.println( "Icône illisible : " + fichier.getPath() );
 			return null;
 		}
 	}

@@ -15,11 +15,11 @@ public class Controleur {
     }
 
     public void initDecouper(){
-        new appli.decoupage.Controleur(this.frameMenu).initDecouper();   // ferme le menu et ouvre la découpe
+        new appli.decoupage.Controleur(this.frameMenu).initDecouper();
     }
 
     public void initCalquer(){
-        this.frameMenu.dispose();                 // on ferme le menu
+        this.frameMenu.dispose();
         new appli.calque.Controleur();
     }
 }

@@ -15,6 +15,9 @@ public class PotDePeinture
 
 	/**
 	 * Remplit la zone contenant le pixel (x, y) avec la couleur donnée.
+	 * On compare les couleurs avec l'alpha : une zone transparente n'est pas confondue avec du noir.
+	 * Si la zone a déjà la bonne couleur, on s'arrête tout de suite (sinon la boucle ne finirait jamais).
+	 * getCouleurARGB renvoie null hors de l'image : cela vérifie aussi les bornes.
 	 * @param source  image à modifier
 	 * @param x       abscisse du pixel cliqué
 	 * @param y       ordonnée du pixel cliqué
@@ -28,11 +31,9 @@ public class PotDePeinture
 		Integer      coulOrig, coulAct;
 		int          coulNouv, xAct, yAct, nbPixels;
 
-		// On garde l'alpha : une zone transparente n'est pas confondue avec du noir
 		coulOrig = source.getCouleurARGB( x, y );
 		coulNouv = ( coul & 0xFFFFFF ) | 0xFF000000;
 
-		// hors de l'image, ou déjà de la bonne couleur (sinon la boucle ne s'arrêterait jamais)
 		if ( coulOrig == null || coulOrig == coulNouv ) return 0;
 
 		nbPixels = 0;
@@ -45,7 +46,6 @@ public class PotDePeinture
 			xAct = pointAct.x();
 			yAct = pointAct.y();
 
-			// getCouleurARGB renvoie null hors de l'image : cela vérifie aussi les bornes
 			coulAct = source.getCouleurARGB( xAct, yAct );
 
 			if ( coulAct != null && coulAct.intValue() == coulOrig.intValue() )

@@ -54,7 +54,6 @@ public class PanelMenu extends JPanel implements ActionListener
 		panelCentre        = new JPanel();
 		this.lblLancement  = new JLabel();
 
-		// Créations diverses
 		this.lblLancement.setText( "Veuillez choisir un mode pour l'application" );
 		this.lblLancement.setFont( new Font( "Segoe UI", Font.BOLD, 15 )         );
 

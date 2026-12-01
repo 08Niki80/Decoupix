@@ -25,19 +25,13 @@ public class Decoupeur
 		return this.source.getImage();
 	}
 
-	// numéro qui sera donné à la prochaine imagette enregistrée
-	public int getNumeroImagette()
-	{
-		return this.numeroImagette;
-	}
-
-	// couleur RGB du pixel (x, y), null si hors de l'image (utilisée par la pipette)
+	/* couleur RGB du pixel (x, y), null si hors de l'image (utilisée par la pipette) */
 	public Integer getCouleur(int x, int y)
 	{
 		return this.source.getCouleur(x, y);
 	}
 
-	// Pot de peinture : retourne vrai si au moins un pixel a été modifié
+	/* Pot de peinture : retourne vrai si au moins un pixel a été modifié */
 	public boolean remplir(int x, int y, int couleur)
 	{
 		Source avant = this.source.copier();
@@ -49,7 +43,7 @@ public class Decoupeur
 		return true;
 	}
 
-	// Annule le dernier remplissage : retourne faux s'il n'y a rien à annuler
+	/* Annule le dernier remplissage : retourne faux s'il n'y a rien à annuler */
 	public boolean annuler()
 	{
 		if (this.historique.isEmpty())
@@ -60,7 +54,8 @@ public class Decoupeur
 	}
 
 	/**
-	 * Découpe la plus petite zone de la sélection contenant tous les pixels qui ne sont pas de la couleur de fond.
+	 * Découpe la plus petite zone de la sélection contenant tous les pixels qui ne sont pas de la couleur de fond
+	 * (boîte englobante), puis la redimensionne seulement si sa taille n'est pas celle demandée.
 	 * @param couleurFond couleur RGB choisie à la pipette
 	 * @param largeurDim  largeur voulue (0 : pas de redimensionnement)
 	 * @param hauteurDim  hauteur voulue (0 : pas de redimensionnement)
@@ -85,7 +80,6 @@ public class Decoupeur
 
 		couleurFond = couleurFond & 0x00FFFFFF;
 
-		// Boîte englobante de tous les pixels qui ne sont pas du fond
 		int minX = Integer.MAX_VALUE;
 		int minY = Integer.MAX_VALUE;
 		int maxX = -1;
@@ -112,7 +106,6 @@ public class Decoupeur
 
 		Source imagette = source.extraire(minX, minY, maxX - minX + 1, maxY - minY + 1);
 
-		// Redimensionnement seulement si la taille obtenue n'est pas celle demandée
 		if (largeurDim > 0 && hauteurDim > 0
 		 && (imagette.getLargeur() != largeurDim || imagette.getHauteur() != hauteurDim))
 		{
