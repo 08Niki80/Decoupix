@@ -65,4 +65,10 @@ public class Controleur
     {
         return this.decoupeur.Imagette(x1, x2, y1, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierCible);
     }
+
+    /** Dernier sprite enregistré (null si aucun), pour l'aperçu. */
+    public BufferedImage getDerniereImagette()
+    {
+        return this.decoupeur == null ? null : this.decoupeur.getDerniereImagette();
+    }
 }

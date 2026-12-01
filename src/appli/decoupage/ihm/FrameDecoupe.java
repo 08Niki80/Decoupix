@@ -8,6 +8,8 @@ import java.io.File;
 
 import appli.decoupage.Controleur;
 import appli.menu.ihm.MenuBarre;
+import appli.utils.Dialogues;
+import appli.utils.OutilMain;
 
 /**
  * Frame du mode Découpe : l'image au centre, les outils et l'enregistrement à droite,
@@ -31,7 +33,8 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	public FrameDecoupe( Controleur ctrl )
 	{
-		JPanel panelDroite;
+		JPanel      panelDroite;
+		JScrollPane scrollImage;
 
 		this.ctrl = ctrl;
 
@@ -48,6 +51,9 @@ public class FrameDecoupe extends JFrame
 		this.lblMessage          = new JLabel( "Ouvrez une image : menu Fichier > Ouvrir (Ctrl+O)" );
 
 		panelDroite = new JPanel( new BorderLayout() );
+		scrollImage = new JScrollPane( this.panelDecoupe );
+
+		this.panelDecoupe.setOutilMain( new OutilMain( scrollImage ) );
 
 
 		/* ------------------------------- */
@@ -58,9 +64,9 @@ public class FrameDecoupe extends JFrame
 		panelDroite.add( this.panelOutils        , BorderLayout.NORTH );
 		panelDroite.add( this.panelEnregistrement, BorderLayout.SOUTH );
 
-		this.add( new JScrollPane( this.panelDecoupe ), BorderLayout.CENTER );
-		this.add( panelDroite                         , BorderLayout.EAST   );
-		this.add( this.lblMessage                     , BorderLayout.SOUTH  );
+		this.add( scrollImage    , BorderLayout.CENTER );
+		this.add( panelDroite    , BorderLayout.EAST   );
+		this.add( this.lblMessage, BorderLayout.SOUTH  );
 
 
 		/* --------------------------- */
@@ -85,10 +91,12 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
+	/* Pipette : nouvelle couleur du fond, puis on indique l'étape suivante. */
 	public void setCouleurFond( int rgb )
 	{
 		this.panelOutils.setCouleurFond( rgb );
-		this.afficherMessage( String.format( "Couleur du fond : #%06X", rgb & 0xFFFFFF ) );
+		this.afficherMessage( String.format( "Couleur du fond : #%06X.", rgb & 0xFFFFFF )
+		                    + " Étape 2 : tracez un rectangle autour d'un sprite avec la Sélection." );
 	}
 
 	public void majCurseur      ( Outil outil ) { this.panelDecoupe.majCurseur( outil ); }
@@ -106,35 +114,37 @@ public class FrameDecoupe extends JFrame
 		this.lblMessage.setText( message );
 	}
 
+	public void afficherZoom( int zoom )
+	{
+		this.panelOutils.setZoom( zoom );
+	}
+
 	/* Ouvre le sélecteur de fichier (menu Fichier > Ouvrir) puis l'image choisie. */
 	public void choisirImage()
 	{
-		JFileChooser choix = new JFileChooser( System.getProperty( "user.dir" ) );
+		File fichier = Dialogues.choisirImage( this );
 
-		if ( choix.showOpenDialog( this ) == JFileChooser.APPROVE_OPTION )
-			this.ouvrirImage( choix.getSelectedFile() );
+		if ( fichier != null ) this.ouvrirImage( fichier );
 	}
 
 	/*
 	 * Charge l'image. La couleur du fond est d'abord celle du pixel en haut à gauche,
 	 * et le nom des fichiers enregistrés est celui de l'image sans son extension.
+	 * La ligne de message guide ensuite l'utilisateur étape par étape.
 	 */
 	private void ouvrirImage( File fichier )
 	{
-		String nom = fichier.getName();
-
 		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
 		{
-			JOptionPane.showMessageDialog( this, "Impossible d'ouvrir l'image : " + nom, "Erreur", JOptionPane.ERROR_MESSAGE );
+			Dialogues.erreur( this, "Impossible d'ouvrir l'image : " + fichier.getName() );
 			return;
 		}
 
-		if ( nom.lastIndexOf( '.' ) > 0 ) nom = nom.substring( 0, nom.lastIndexOf( '.' ) );
-
 		this.panelDecoupe       .nouvelleImage();
-		this.panelEnregistrement.setNomFichier( nom );
+		this.panelEnregistrement.setNomFichier( Dialogues.nomSansExtension( fichier ) );
 		this.panelOutils        .setCouleurFond( this.ctrl.getCouleur( 0, 0 ) );
-		this.afficherMessage( "Image ouverte : " + fichier.getName() );
+		this.afficherMessage( "Image ouverte : " + fichier.getName() + ". Étape 1 : vérifiez la couleur du fond"
+		                    + " (sinon cliquez sur le fond avec la Pipette), puis tracez une sélection." );
 	}
 
 	/* Annule le dernier coup de pot de peinture (menu Édition > Annuler). */

@@ -1,4 +1,4 @@
-package appli.decoupage.model;
+package appli.utils;
 
 import java.util.LinkedList;
 import java.util.Queue;

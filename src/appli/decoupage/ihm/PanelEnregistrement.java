@@ -2,15 +2,19 @@ package appli.decoupage.ihm;
 
 import javax.swing.*;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.event.*;
 import java.io.File;
 
 import appli.decoupage.Controleur;
+import appli.utils.Dialogues;
 
 /**
- * Nom et numérotation des fichiers, redimensionnement, et bouton qui enregistre la sélection
+ * Nom et numérotation des fichiers, redimensionnement, bouton qui enregistre la sélection
+ * et aperçu du dernier sprite enregistré
  * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelEnregistrement extends JPanel implements ActionListener
@@ -27,6 +31,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	private JTextField   txtLargeur;
 	private JTextField   txtHauteur;
 	private JButton      btnEnregistrer;
+	private PanelApercu  panelApercu;
 
 
 	/* ----------------- */
@@ -34,10 +39,12 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	/* ----------------- */
 	public PanelEnregistrement( Controleur ctrl, FrameDecoupe frameMere )
 	{
+		JPanel panelChamps, panelBas, panelCentreApercu;
+
 		this.ctrl      = ctrl;
 		this.frameMere = frameMere;
 
-		this.setLayout( new GridLayout( 0, 2, 5, 5 ) );
+		this.setLayout( new BorderLayout( 5, 5 ) );
 
 		/* ------------------------- */
 		/*  Création des composants  */
@@ -48,6 +55,11 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		this.txtLargeur       = new JTextField( "64", 4 );
 		this.txtHauteur       = new JTextField( "64", 4 );
 		this.btnEnregistrer   = new JButton   ( "Enregistrer" );
+		this.panelApercu      = new PanelApercu();
+
+		panelChamps = new JPanel( new GridLayout( 0, 2, 5, 5 ) );
+		panelBas    = new JPanel( new BorderLayout( 5, 5 ) );
+		panelCentreApercu = new JPanel( new FlowLayout( FlowLayout.CENTER ) );
 
 		this.txtLargeur.setEnabled( false );
 		this.txtHauteur.setEnabled( false );
@@ -56,18 +68,25 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		/* ------------------------------- */
 		/*  Positionnement des composants  */
 		/* ------------------------------- */
-		this.add( new JLabel( "Nom du fichier :" ) );
-		this.add( this.txtNomFic                    );
-		this.add( new JLabel( "Numérotation :"   ) );
-		this.add( this.txtNumerotation              );
-		this.add( this.cbRedimensionner             );
-		this.add( new JLabel()                      );
-		this.add( new JLabel( "Largeur :"        ) );
-		this.add( this.txtLargeur                   );
-		this.add( new JLabel( "Hauteur :"        ) );
-		this.add( this.txtHauteur                   );
-		this.add( new JLabel()                      );
-		this.add( this.btnEnregistrer               );
+		panelChamps.add( new JLabel( "Nom du fichier :" ) );
+		panelChamps.add( this.txtNomFic                    );
+		panelChamps.add( new JLabel( "Numérotation :"   ) );
+		panelChamps.add( this.txtNumerotation              );
+		panelChamps.add( this.cbRedimensionner             );
+		panelChamps.add( new JLabel()                      );
+		panelChamps.add( new JLabel( "Largeur :"        ) );
+		panelChamps.add( this.txtLargeur                   );
+		panelChamps.add( new JLabel( "Hauteur :"        ) );
+		panelChamps.add( this.txtHauteur                   );
+
+		panelCentreApercu.add( this.panelApercu );
+
+		panelBas.add( new JLabel( "Dernier sprite enregistré :" ), BorderLayout.NORTH  );
+		panelBas.add( panelCentreApercu                                , BorderLayout.CENTER );
+
+		this.add( panelChamps        , BorderLayout.NORTH  );
+		this.add( this.btnEnregistrer, BorderLayout.CENTER );
+		this.add( panelBas           , BorderLayout.SOUTH  );
 
 
 		/* --------------------------- */
@@ -155,7 +174,8 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 			fichier = this.ctrl.selectionZone( debut.x, fin.x, debut.y, fin.y, this.frameMere.getCouleurFond(),
 			                                   largeur, hauteur, nom, zeros.length(), System.getProperty( "user.dir" ) );
 
-			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() );
+			this.panelApercu.setImage( this.ctrl.getDerniereImagette() );
+			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() + ". Tracez la sélection du sprite suivant." );
 			this.frameMere.effacerSelection();
 		}
 		catch ( RuntimeException ex )
@@ -166,6 +186,6 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 	private void erreur( String message )
 	{
-		JOptionPane.showMessageDialog( this.frameMere, message, "Erreur", JOptionPane.ERROR_MESSAGE );
+		Dialogues.erreur( this.frameMere, message );
 	}
 }

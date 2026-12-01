@@ -91,7 +91,7 @@ public class PanelMenu extends JPanel implements ActionListener
 		if ( e.getSource() == this.btnDecouper )
 			this.ctrl.initDecouper();
 
-		/*if ( e.getSource() == this.btnCalquer )
-			this.ctrl.initCalquer();*/
+		if ( e.getSource() == this.btnCalquer )
+			this.ctrl.initCalquer();
 	}
 }

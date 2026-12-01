@@ -10,6 +10,8 @@ import java.awt.event.*;
 import java.awt.image.BufferedImage;
 
 import appli.decoupage.Controleur;
+import appli.utils.Icones;
+import appli.utils.OutilMain;
 
 /**
  * Affiche l'image avec un zoom et applique l'outil choisi :
@@ -26,6 +28,8 @@ public class PanelDecoupe extends JPanel
 	private FrameDecoupe frameMere;
 
 	private int   zoom;
+
+	private OutilMain outilMain;
 
 	private Point debut;
 	private Point fin;
@@ -74,12 +78,23 @@ public class PanelDecoupe extends JPanel
 
 
 	/* ----------------- */
+	/*  Modificateurs    */
+	/* ----------------- */
+	/* La Main a besoin du JScrollPane créé par la fenêtre, pour en déplacer les barres. */
+	public void setOutilMain( OutilMain outilMain )
+	{
+		this.outilMain = outilMain;
+	}
+
+
+	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
 	/* Une nouvelle image vient d'être ouverte : on repart sans sélection et sans zoom. */
 	public void nouvelleImage()
 	{
 		this.zoom = 1;
+		this.frameMere.afficherZoom( this.zoom );
 		this.effacerSelection();
 		this.revalidate();
 	}
@@ -91,9 +106,16 @@ public class PanelDecoupe extends JPanel
 		this.repaint();
 	}
 
+	/* Curseur de l'outil : le viseur de la sélection clique en son centre, la pipette et le pot en bas à gauche. */
 	public void majCurseur( Outil outil )
 	{
-		this.setCursor( Icones.curseur( outil ) );
+		switch ( outil )
+		{
+			case SELECTION -> this.setCursor( Icones.curseur( "selection.png", true  ) );
+			case PIPETTE   -> this.setCursor( Icones.curseur( "pipette.png"  , false ) );
+			case POT       -> this.setCursor( Icones.curseur( "pot.png"      , false ) );
+			case MAIN      -> this.setCursor( Icones.curseur( "main.png"     , true  ) );
+		}
 	}
 
 	/* Le zoom double à chaque clic, jusqu'à 16 fois la taille réelle. */
@@ -101,7 +123,7 @@ public class PanelDecoupe extends JPanel
 	{
 		if ( this.zoom < 16 ) this.zoom = this.zoom * 2;
 
-		this.frameMere.afficherMessage( "Zoom : x " + this.zoom );
+		this.frameMere.afficherZoom( this.zoom );
 		this.revalidate();
 		this.repaint();
 	}
@@ -111,7 +133,7 @@ public class PanelDecoupe extends JPanel
 	{
 		if ( this.zoom > 1 ) this.zoom = this.zoom / 2;
 
-		this.frameMere.afficherMessage( "Zoom : x " + this.zoom );
+		this.frameMere.afficherZoom( this.zoom );
 		this.revalidate();
 		this.repaint();
 	}
@@ -175,14 +197,15 @@ public class PanelDecoupe extends JPanel
 		}
 	}
 
-	/* Glisser avec la sélection : le coin opposé du rectangle suit la souris. */
+	/* Glisser avec la sélection : le coin opposé du rectangle suit la souris, et on indique l'étape suivante. */
 	private void glisser( int x, int y )
 	{
 		if ( this.debut == null || this.frameMere.getOutil() != Outil.SELECTION ) return;
 
 		this.fin = new Point( x, y );
 		this.frameMere.afficherMessage( "Sélection : " + ( Math.abs( this.fin.x - this.debut.x ) + 1 ) + " x "
-		                                               + ( Math.abs( this.fin.y - this.debut.y ) + 1 ) + " px" );
+		                                               + ( Math.abs( this.fin.y - this.debut.y ) + 1 ) + " px."
+		                              + " Étape 3 : cliquez sur Enregistrer." );
 		this.repaint();
 	}
 
@@ -190,17 +213,22 @@ public class PanelDecoupe extends JPanel
 	/* ----------------- */
 	/*  Classe interne   */
 	/* ----------------- */
-	/* Gestion de la souris : on convertit la position de la souris en pixel de l'image. */
+	/*
+	 * Gestion de la souris : avec la Main, on déplace l'image (classe commune OutilMain) ;
+	 * sinon on convertit la position de la souris en pixel de l'image.
+	 */
 	private class GereSouris extends MouseAdapter
 	{
 		public void mousePressed( MouseEvent e )
 		{
-			appuyer( e.getX() / zoom, e.getY() / zoom );
+			if ( frameMere.getOutil() == Outil.MAIN ) outilMain.commencer( e );
+			else                                      appuyer( e.getX() / zoom, e.getY() / zoom );
 		}
 
 		public void mouseDragged( MouseEvent e )
 		{
-			glisser( e.getX() / zoom, e.getY() / zoom );
+			if ( frameMere.getOutil() == Outil.MAIN ) outilMain.deplacer( e );
+			else                                      glisser( e.getX() / zoom, e.getY() / zoom );
 		}
 	}
 }

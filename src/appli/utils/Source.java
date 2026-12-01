@@ -1,10 +1,10 @@
-package appli.decoupage.model;
+package appli.utils;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 
-/** Classe Source.
+/** Classe Source (commune aux modes Découpe et Calque).
  * Cette classe permet d'ajouter de la modularité à la manipulation de
  * BufferedImage.
  * L'image est toujours stockée en ARGB : une image à palette (gif, png indexé) est recopiée
@@ -142,6 +142,51 @@ public class Source
 			}
 
 		return cible;
+	}
+
+	/*
+	 * colorie un carré de côté epaisseur centré sur le pixel (x, y) : c'est la pointe du crayon.
+	 * La couleur est en ARGB : une couleur opaque (0xFF......) pour dessiner, 0 (transparent) pour gommer.
+	 * Les pixels hors de l'image sont ignorés.
+	 */
+	public void tracerPoint ( int x, int y, int couleurARGB, int epaisseur )
+	{
+		int xPixel, yPixel;
+
+		for ( int i = 0; i < epaisseur; i++ )
+			for ( int j = 0; j < epaisseur; j++ )
+			{
+				xPixel = x - epaisseur / 2 + i;
+				yPixel = y - epaisseur / 2 + j;
+
+				if ( xPixel >= 0 && xPixel < this.largeur && yPixel >= 0 && yPixel < this.hauteur )
+					this.biSource.setRGB( xPixel, yPixel, couleurARGB );
+			}
+	}
+
+	/*
+	 * trace la ligne de (x1, y1) à (x2, y2) avec un trait de l'épaisseur donnée :
+	 * on avance d'un pixel sur le plus grand écart (en x ou en y),
+	 * l'autre coordonnée suit par une règle de trois, et on pose la pointe du crayon à chaque pas
+	 */
+	public void tracerLigne ( int x1, int y1, int x2, int y2, int couleurARGB, int epaisseur )
+	{
+		int nbPas = Math.max( 1, Math.max( Math.abs( x2 - x1 ), Math.abs( y2 - y1 ) ) );
+
+		for ( int i = 0; i <= nbPas; i++ )
+			this.tracerPoint( x1 + ( x2 - x1 ) * i / nbPas, y1 + ( y2 - y1 ) * i / nbPas, couleurARGB, epaisseur );
+	}
+
+	/*
+	 * recopie par-dessus les pixels non transparents d'une autre source de même taille
+	 * (sert à empiler les calques pour enregistrer le dessin, et à coller un calque)
+	 */
+	public void superposer ( Source autre )
+	{
+		for ( int x = 0; x < this.largeur; x++ )
+			for ( int y = 0; y < this.hauteur; y++ )
+				if ( ( autre.biSource.getRGB(x, y) & 0xFF000000 ) != 0 )
+					this.biSource.setRGB(x, y, autre.biSource.getRGB(x, y));
 	}
 
 	/* retourne une copie de la source (utilisée pour pouvoir annuler) */

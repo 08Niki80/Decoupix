@@ -5,11 +5,15 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import appli.utils.PotDePeinture;
+import appli.utils.Source;
+
 public class Decoupeur
 {
 	private Source source;
 	private File fichierSource;
 	private int numeroImagette = 1;
+	private Source derniereImagette;
 
 	/** Images avant chaque coup de pot de peinture, pour pouvoir annuler. */
 	private List<Source> historique = new ArrayList<Source>();
@@ -112,6 +116,7 @@ public class Decoupeur
 			imagette = imagette.redimensionner(largeurDim, hauteurDim);
 		}
 
+		this.derniereImagette = imagette;
 		return sauvegarderImagette(imagette, nomBase,  nbZero,  dossierSortie);
 	}
 
@@ -130,5 +135,14 @@ public class Decoupeur
 		}
 
 		return fichierImagette;
+	}
+
+	/* dernière imagette découpée (null si aucune), pour l'aperçu */
+	public BufferedImage getDerniereImagette()
+	{
+		if (this.derniereImagette == null)
+			return null;
+
+		return this.derniereImagette.getImage();
 	}
 }

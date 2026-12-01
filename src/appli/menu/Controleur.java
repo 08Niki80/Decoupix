@@ -19,7 +19,6 @@ public class Controleur {
     }
 
     public void initCalquer(){
-        this.frameMenu.dispose();
-        new appli.calque.Controleur();
+        new appli.calque.Controleur(this.frameMenu).initCalquer();
     }
 }
