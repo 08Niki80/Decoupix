@@ -7,7 +7,8 @@ import javax.imageio.ImageIO;
 /** Classe Source.
  * Cette classe permet d'ajouter de la modularité à la manipulation de
  * BufferedImage.
- * Elle ne gére que le type RGB
+ * L'image est toujours stockée en ARGB : une image à palette (gif, png indexé) est recopiée
+ * pixel par pixel au chargement, sinon setRGB mettrait la couleur la plus proche de la palette.
  */
 public class Source
 {
@@ -16,11 +17,22 @@ public class Source
 	private int           hauteur;
 
 
-	// Construit la source courante à partir de l’image contenu dans le fichier sFic
+	/*
+	 * Construit la source courante à partir de l’image contenue dans le fichier sFic.
+	 * L'image est recopiée en ARGB pixel par pixel.
+	 */
 	public Source ( String sFic )
-	{	
+	{
+		BufferedImage bi;
+
 		try {
-			this.biSource = ImageIO.read(new File(sFic));
+			bi = ImageIO.read(new File(sFic));
+
+			this.biSource = new BufferedImage(bi.getWidth(), bi.getHeight(), BufferedImage.TYPE_INT_ARGB);
+			for ( int x = 0; x < bi.getWidth(); x++ )
+				for ( int y = 0; y < bi.getHeight(); y++ )
+					this.biSource.setRGB(x, y, bi.getRGB(x, y));
+
 			this.largeur = biSource.getWidth();
 			this.hauteur = biSource.getHeight();
 
@@ -29,7 +41,7 @@ public class Source
 		}
 	}
 
-	// Construit la source courante d'une largeur et hauteur données
+	/* Construit la source courante d'une largeur et hauteur données */
 	public Source ( int largeur, int hauteur )
 	{
 		this.biSource = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
@@ -37,37 +49,57 @@ public class Source
 		this.hauteur = this.biSource.getHeight();
 	}
 
-	// retourne la couleur au pixel x y
-	// retourne pour du noir la valeur 0, pour du blanc la valeur 16 777 215
-
+	/*
+	 * retourne la couleur au pixel x y
+	 * retourne pour du noir la valeur 0, pour du blanc la valeur 16 777 215 (masque & 0x00FFFFFF)
+	 */
 	public Integer getCouleur ( int x, int y )
-	{ 
+	{
 
 		if (x < 0 || x >= this.largeur || y < 0 || y >= this.hauteur)
 			return null;
 
-		// Masque & 0x00FFFFFF pour ne garder que RGB (Noir = 0, Blanc = 16 777 215)
 		return this.biSource.getRGB(x, y) & 0x00FFFFFF;
 	}
 
-	// retourne la largeur de l'image
+	/*
+	 * retourne la couleur au pixel x y sans enlever l'alpha
+	 * (pour ne pas confondre un pixel transparent avec un pixel noir)
+	 */
+	public Integer getCouleurARGB ( int x, int y )
+	{
+		if (x < 0 || x >= this.largeur || y < 0 || y >= this.hauteur)
+			return null;
+
+		return this.biSource.getRGB(x, y);
+	}
+
+	/* retourne la largeur de l'image */
 	public Integer getLargeur ()
 	{
 		return this.largeur;
 	}
 
-	// retourne la hateur de l'image
+	/* retourne la hateur de l'image */
 	public Integer getHauteur ()
 	{
 		return this.hauteur;
 	}
 
-	// Affecte une couleur au pixel x y
+	/* retourne l'image (null si le chargement a échoué) */
+	public BufferedImage getImage ()
+	{
+		return this.biSource;
+	}
+
+	/*
+	 * Affecte une couleur au pixel x y.
+	 * L'opacité est forcée à 100% (0xFF000000) si aucun canal Alpha n'est fourni.
+	 */
 	public boolean  setCouleur (int x, int y, int couleur )
 	{
 		if (x >= 0 && x < this.largeur && y >= 0 && y < this.hauteur)
-		{			
-			// Force l'opacité à 100% (0xFF000000) si aucun canal Alpha n'est fourni
+		{
 			int couleurARGB = (couleur & 0xFF000000) == 0 ? (0xFF000000 | couleur) : couleur;
 			this.biSource.setRGB(x, y, couleurARGB);
 			return true;
@@ -75,14 +107,59 @@ public class Source
 		return false;
 	}
 
-	// sauvegarde biSource dans un fichier fic au format png
-	// le fichier fic est passé avec son extension
+	/*
+	 * retourne une nouvelle source contenant le rectangle qui commence en (xDep, yDep)
+	 * pixel par pixel comme TP3 Extraire (sans masque : la transparence est gardée)
+	 */
+	public Source extraire ( int xDep, int yDep, int largeur, int hauteur )
+	{
+		Source zone = new Source( largeur, hauteur );
+
+		for ( int x = 0; x < largeur; x++ )
+			for ( int y = 0; y < hauteur; y++ )
+				zone.biSource.setRGB(x, y, this.biSource.getRGB(x + xDep, y + yDep));
+
+		return zone;
+	}
+
+	/*
+	 * retourne une nouvelle source redimensionnée en largeur x hauteur
+	 * chaque pixel de la nouvelle image prend la couleur du pixel correspondant de l'ancienne
+	 * (règle de trois : xSource = x * ancienneLargeur / nouvelleLargeur)
+	 */
+	public Source redimensionner ( int largeur, int hauteur )
+	{
+		Source cible = new Source( largeur, hauteur );
+		int    xSource, ySource;
+
+		for ( int x = 0; x < largeur; x++ )
+			for ( int y = 0; y < hauteur; y++ )
+			{
+				xSource = x * this.largeur / largeur;
+				ySource = y * this.hauteur / hauteur;
+
+				cible.biSource.setRGB(x, y, this.biSource.getRGB(xSource, ySource));
+			}
+
+		return cible;
+	}
+
+	/* retourne une copie de la source (utilisée pour pouvoir annuler) */
+	public Source copier ()
+	{
+		return this.extraire( 0, 0, this.largeur, this.hauteur );
+	}
+
+	/*
+	 * sauvegarde biSource dans un fichier fic au format png
+	 * le fichier fic est passé avec son extension
+	 */
 	public boolean sauvegarder ( String fic )
 	{
 		try {
 			if (ImageIO.write(this.biSource, "png",new File( fic )))
 				return true;
-		} 
+		}
 		catch (Exception e) {
 			System.out.println(e.getMessage());
 		}

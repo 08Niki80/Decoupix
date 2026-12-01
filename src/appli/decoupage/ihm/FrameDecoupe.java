@@ -2,17 +2,16 @@ package appli.decoupage.ihm;
 
 import javax.swing.*;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
+import java.awt.BorderLayout;
+import java.awt.Point;
 import java.io.File;
 
 import appli.decoupage.Controleur;
 import appli.menu.ihm.MenuBarre;
 
 /**
- * Frame du mode Découpe : image (3/4 de la largeur) et barre des paramètres à droite (1/4)
+ * Frame du mode Découpe : l'image au centre, les outils et l'enregistrement à droite,
+ * et une ligne de message en bas
  * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameDecoupe extends JFrame
@@ -20,42 +19,35 @@ public class FrameDecoupe extends JFrame
 	/* ------------- */
 	/*  Attribut(s)  */
 	/* ------------- */
-	private Controleur      ctrl;
-	private PanelDecoupe    panelDecoupe;
-	private PanelParametres panelParametres;
+	private Controleur          ctrl;
+	private PanelDecoupe        panelDecoupe;
+	private PanelOutils         panelOutils;
+	private PanelEnregistrement panelEnregistrement;
+	private JLabel              lblMessage;
 
 
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public FrameDecoupe(Controleur ctrl)
+	public FrameDecoupe( Controleur ctrl )
 	{
-		GridBagConstraints gbc;
-		JScrollPane        scrollImage;
+		JPanel panelDroite;
 
 		this.ctrl = ctrl;
 
-		this.setTitle ( "Decoupe"  );
-		this.setSize  ( 1920, 1080 );
-		this.setLayout( new GridBagLayout() );
+		this.setTitle ( "Decoupix - Découpe" );
+		this.setSize  ( 1280, 800 );
+		this.setLayout( new BorderLayout() );
 
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		this.panelDecoupe    = new PanelDecoupe   ( this.ctrl, this );
-		this.panelParametres = new PanelParametres( this );
-		scrollImage          = new JScrollPane    ( this.panelDecoupe );
+		this.panelDecoupe        = new PanelDecoupe       ( this.ctrl, this );
+		this.panelOutils         = new PanelOutils        ( this );
+		this.panelEnregistrement = new PanelEnregistrement( this.ctrl, this );
+		this.lblMessage          = new JLabel( "Ouvrez une image : menu Fichier > Ouvrir (Ctrl+O)" );
 
-		scrollImage.getVerticalScrollBar  ().setUnitIncrement( 20 );
-		scrollImage.getHorizontalScrollBar().setUnitIncrement( 20 );
-
-		// Taille préférée à 0 : la largeur est alors répartie uniquement selon les weightx (3/4 - 1/4)
-		scrollImage         .setPreferredSize( new Dimension( 0, 0 ) );
-		this.panelParametres.setPreferredSize( new Dimension( 0, 0 ) );
-
-		this.panelParametres.setBorder( BorderFactory.createCompoundBorder(
-			BorderFactory.createMatteBorder( 0, 1, 0, 0, Color.GRAY ),
-			this.panelParametres.getBorder() ) );
+		panelDroite = new JPanel( new BorderLayout() );
 
 
 		/* ------------------------------- */
@@ -63,18 +55,12 @@ public class FrameDecoupe extends JFrame
 		/* ------------------------------- */
 		this.setJMenuBar( new MenuBarre( this ) );
 
-		gbc         = new GridBagConstraints();
-		gbc.fill    = GridBagConstraints.BOTH;
-		gbc.gridy   = 0;
-		gbc.weighty = 1.0;
+		panelDroite.add( this.panelOutils        , BorderLayout.NORTH );
+		panelDroite.add( this.panelEnregistrement, BorderLayout.SOUTH );
 
-		gbc.gridx   = 0;
-		gbc.weightx = 0.75;
-		this.add( scrollImage, gbc );
-
-		gbc.gridx   = 1;
-		gbc.weightx = 0.25;
-		this.add( this.panelParametres, gbc );
+		this.add( new JScrollPane( this.panelDecoupe ), BorderLayout.CENTER );
+		this.add( panelDroite                         , BorderLayout.EAST   );
+		this.add( this.lblMessage                     , BorderLayout.SOUTH  );
 
 
 		/* --------------------------- */
@@ -89,25 +75,79 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	public String getNomFichier  () { return this.panelParametres.getNomFichier  (); }
-	public String getNumerotation() { return this.panelParametres.getNumerotation(); }
+	public Outil getOutil         () { return this.panelOutils .getOutil      (); }
+	public int   getCouleurFond   () { return this.panelOutils .getCouleurFond(); }
+	public int   getCouleurPot    () { return this.panelOutils .getCouleurPot (); }
+	public Point getDebutSelection() { return this.panelDecoupe.getDebut      (); }
+	public Point getFinSelection  () { return this.panelDecoupe.getFin        (); }
 
 
 	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
-	public void ouvrirImage( File fichier )
+	public void setCouleurFond( int rgb )
 	{
-		this.panelDecoupe.ouvrirImage( fichier );
+		this.panelOutils.setCouleurFond( rgb );
+		this.afficherMessage( String.format( "Couleur du fond : #%06X", rgb & 0xFFFFFF ) );
 	}
+
+	public void majCurseur      ( Outil outil ) { this.panelDecoupe.majCurseur( outil ); }
+	public void zoomAvant       ()              { this.panelDecoupe.zoomAvant  ();       }
+	public void zoomArriere     ()              { this.panelDecoupe.zoomArriere();       }
+	public void effacerSelection()              { this.panelDecoupe.effacerSelection();  }
 
 	public void enregistrerSelection()
 	{
-		this.panelDecoupe.enregistrerSelection();
+		this.panelEnregistrement.enregistrer();
 	}
 
-	public void afficherStatut( String message )
+	public void afficherMessage( String message )
 	{
-		this.panelParametres.setStatut( message );
+		this.lblMessage.setText( message );
+	}
+
+	/* Ouvre le sélecteur de fichier (menu Fichier > Ouvrir) puis l'image choisie. */
+	public void choisirImage()
+	{
+		JFileChooser choix = new JFileChooser( System.getProperty( "user.dir" ) );
+
+		if ( choix.showOpenDialog( this ) == JFileChooser.APPROVE_OPTION )
+			this.ouvrirImage( choix.getSelectedFile() );
+	}
+
+	/*
+	 * Charge l'image. La couleur du fond est d'abord celle du pixel en haut à gauche,
+	 * et le nom des fichiers enregistrés est celui de l'image sans son extension.
+	 */
+	private void ouvrirImage( File fichier )
+	{
+		String nom = fichier.getName();
+
+		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
+		{
+			JOptionPane.showMessageDialog( this, "Impossible d'ouvrir l'image : " + nom, "Erreur", JOptionPane.ERROR_MESSAGE );
+			return;
+		}
+
+		if ( nom.lastIndexOf( '.' ) > 0 ) nom = nom.substring( 0, nom.lastIndexOf( '.' ) );
+
+		this.panelDecoupe       .nouvelleImage();
+		this.panelEnregistrement.setNomFichier( nom );
+		this.panelOutils        .setCouleurFond( this.ctrl.getCouleur( 0, 0 ) );
+		this.afficherMessage( "Image ouverte : " + fichier.getName() );
+	}
+
+	/* Annule le dernier coup de pot de peinture (menu Édition > Annuler). */
+	public void annuler()
+	{
+		if ( this.ctrl.annuler() )
+		{
+			this.panelDecoupe.repaint();
+			this.afficherMessage( "Remplissage annulé" );
+		}
+		else
+		{
+			this.afficherMessage( "Rien à annuler" );
+		}
 	}
 }

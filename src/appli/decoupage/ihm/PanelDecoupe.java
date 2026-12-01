@@ -1,23 +1,20 @@
 package appli.decoupage.ihm;
 
-import javax.imageio.ImageIO;
 import javax.swing.*;
 
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
 
 import appli.decoupage.Controleur;
 
 /**
- * Affiche l'image en taille réelle (dans un JScrollPane) et permet de tracer la zone à découper
+ * Affiche l'image avec un zoom et applique l'outil choisi :
+ * sélection de la zone à découper, pipette ou pot de peinture.
+ * Les points sont en coordonnées de l'image : pixel = position de la souris / zoom.
  * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDecoupe extends JPanel
@@ -28,28 +25,24 @@ public class PanelDecoupe extends JPanel
 	private Controleur   ctrl;
 	private FrameDecoupe frameMere;
 
-	private BufferedImage image;
+	private int   zoom;
 
-	/** Rectangle en cours de tracé. */
 	private Point debut;
-	private Point courant;
-
-	/** Sélection retenue (de selDebut à selFin), en attente d'enregistrement. */
-	private Point selDebut;
-	private Point selFin;
+	private Point fin;
 
 
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public PanelDecoupe(Controleur ctrl, FrameDecoupe frameMere)
+	public PanelDecoupe( Controleur ctrl, FrameDecoupe frameMere )
 	{
 		GereSouris gereSouris;
 
 		this.ctrl      = ctrl;
 		this.frameMere = frameMere;
+		this.zoom      = 1;
 
-		this.setCursor( Cursor.getPredefinedCursor( Cursor.CROSSHAIR_CURSOR ) );
+		this.majCurseur( Outil.SELECTION );
 
 		/* --------------------------- */
 		/*  Activation des composants  */
@@ -61,144 +54,153 @@ public class PanelDecoupe extends JPanel
 
 
 	/* ----------------- */
-	/*  Autres méthodes  */
+	/*  Accesseurs       */
 	/* ----------------- */
-	public void ouvrirImage( File fichier )
-	{
-		try                     { this.image = ImageIO.read( fichier ); }
-		catch ( IOException e ) { this.image = null; }
+	public Point getDebut() { return this.debut; }
+	public Point getFin  () { return this.fin;   }
 
-		if ( this.image == null )
-		{
-			JOptionPane.showMessageDialog( this.frameMere, "Impossible d'ouvrir l'image : " + fichier.getName(),
-			                               "Erreur", JOptionPane.ERROR_MESSAGE );
-			return;
-		}
-
-		this.ctrl.chargerImage( fichier.getAbsolutePath() );
-		this.selDebut = null;
-		this.selFin   = null;
-
-		this.revalidate();   // nouvelle taille -> scrollbars
-		this.repaint();
-	}
-
-	/**
-	 * La taille du panel est celle de l'image : c'est ce qui fait apparaître les scrollbars.
+	/*
+	 * La taille du panel est celle de l'image zoomée :
+	 * c'est ce qui fait apparaître les barres de défilement du JScrollPane.
 	 */
 	public Dimension getPreferredSize()
 	{
-		if ( this.image == null ) return new Dimension( 0, 0 );
-		return new Dimension( this.image.getWidth(), this.image.getHeight() );
+		BufferedImage image = this.ctrl.getImage();
+
+		if ( image == null ) return new Dimension( 0, 0 );
+
+		return new Dimension( image.getWidth() * this.zoom, image.getHeight() * this.zoom );
 	}
 
-	protected void paintComponent( Graphics g )
+
+	/* ----------------- */
+	/*  Autres méthodes  */
+	/* ----------------- */
+	/* Une nouvelle image vient d'être ouverte : on repart sans sélection et sans zoom. */
+	public void nouvelleImage()
 	{
-		Rectangle zone;
+		this.zoom = 1;
+		this.effacerSelection();
+		this.revalidate();
+	}
+
+	public void effacerSelection()
+	{
+		this.debut = null;
+		this.fin   = null;
+		this.repaint();
+	}
+
+	public void majCurseur( Outil outil )
+	{
+		this.setCursor( Icones.curseur( outil ) );
+	}
+
+	/* Le zoom double à chaque clic, jusqu'à 16 fois la taille réelle. */
+	public void zoomAvant()
+	{
+		if ( this.zoom < 16 ) this.zoom = this.zoom * 2;
+
+		this.frameMere.afficherMessage( "Zoom : x " + this.zoom );
+		this.revalidate();
+		this.repaint();
+	}
+
+	/* Le zoom est divisé par deux à chaque clic, sans descendre sous la taille réelle. */
+	public void zoomArriere()
+	{
+		if ( this.zoom > 1 ) this.zoom = this.zoom / 2;
+
+		this.frameMere.afficherMessage( "Zoom : x " + this.zoom );
+		this.revalidate();
+		this.repaint();
+	}
+
+	/*
+	 * Dessine l'image agrandie du zoom, puis le rectangle de sélection en rouge.
+	 * L'image est relue dans le contrôleur à chaque fois : elle change avec le pot et l'annulation.
+	 */
+	public void paintComponent( Graphics g )
+	{
+		BufferedImage image = this.ctrl.getImage();
+		int           x, y, largeur, hauteur;
 
 		super.paintComponent( g );
 
-		if ( this.image == null ) return;
-		g.drawImage( this.image, 0, 0, null );
+		if ( image == null ) return;
 
-		// Sélection retenue : en vert
-		if ( this.selDebut != null )
-		{
-			zone = new Rectangle( this.selDebut );
-			zone.add( this.selFin );
+		g.drawImage( image, 0, 0, image.getWidth() * this.zoom, image.getHeight() * this.zoom, null );
 
-			g.setColor( Color.GREEN );
-			g.drawRect( zone.x, zone.y, zone.width, zone.height );
-		}
-
-		// Rectangle en cours de tracé : en rouge
 		if ( this.debut != null )
 		{
-			zone = new Rectangle( this.debut );
-			zone.add( this.courant );
+			x       = Math.min( this.debut.x, this.fin.x ) * this.zoom;
+			y       = Math.min( this.debut.y, this.fin.y ) * this.zoom;
+			largeur = Math.abs( this.fin.x - this.debut.x ) * this.zoom;
+			hauteur = Math.abs( this.fin.y - this.debut.y ) * this.zoom;
 
 			g.setColor( Color.RED );
-			g.drawRect( zone.x, zone.y, zone.width, zone.height );
+			g.drawRect( x, y, largeur, hauteur );
 		}
 	}
 
-	/**
-	 * Demande au contrôleur de découper et d'enregistrer la sélection retenue
+	/*
+	 * Clic sur le pixel (x, y) de l'image : on applique l'outil choisi.
+	 * Pipette : la couleur du pixel devient la couleur du fond.
+	 * Pot     : la zone autour du pixel est remplie (Ctrl+Z pour annuler).
+	 * Sélection : on commence un nouveau rectangle.
 	 */
-	public void enregistrerSelection()
+	private void appuyer( int x, int y )
 	{
-		String nom   = this.frameMere.getNomFichier  ();
-		String zeros = this.frameMere.getNumerotation();
-		File   fichier;
+		Integer couleur;
 
-		if ( this.selDebut == null || nom.isEmpty() || !zeros.matches( "0+" ) )
-		{
-			JOptionPane.showMessageDialog( this.frameMere,
-			                               "Tracez d'abord une sélection en partant du fond, indiquez un nom "
-			                             + "et une numérotation composée de 0 (exemple : 000).",
-			                               "Erreur", JOptionPane.ERROR_MESSAGE );
-			return;
-		}
+		if ( this.ctrl.getImage() == null ) return;
 
-		try
+		switch ( this.frameMere.getOutil() )
 		{
-			// largeur / hauteur à 0 : le redimensionnement n'est pas encore géré
-			fichier = this.ctrl.selectionZone( this.selDebut.x, this.selFin.x, this.selDebut.y, this.selFin.y, 0, 0,
-			                                   nom, zeros.length(), System.getProperty( "user.dir" ) );
-			this.frameMere.afficherStatut( "Enregistré : " + fichier.getName() );
+			case PIPETTE ->
+			{
+				couleur = this.ctrl.getCouleur( x, y );
+				if ( couleur != null ) this.frameMere.setCouleurFond( couleur );
+			}
+			case POT ->
+			{
+				if ( this.ctrl.remplir( x, y, this.frameMere.getCouleurPot() ) ) this.repaint();
+			}
+			case SELECTION ->
+			{
+				this.debut = new Point( x, y );
+				this.fin   = new Point( x, y );
+				this.repaint();
+			}
+		}
+	}
 
-			this.selDebut = null;
-			this.selFin   = null;
-			this.repaint();
-		}
-		catch ( RuntimeException e )
-		{
-			JOptionPane.showMessageDialog( this.frameMere, "Impossible de découper la sélection :\n" + e.getMessage(),
-			                               "Erreur", JOptionPane.ERROR_MESSAGE );
-		}
+	/* Glisser avec la sélection : le coin opposé du rectangle suit la souris. */
+	private void glisser( int x, int y )
+	{
+		if ( this.debut == null || this.frameMere.getOutil() != Outil.SELECTION ) return;
+
+		this.fin = new Point( x, y );
+		this.frameMere.afficherMessage( "Sélection : " + ( Math.abs( this.fin.x - this.debut.x ) + 1 ) + " x "
+		                                               + ( Math.abs( this.fin.y - this.debut.y ) + 1 ) + " px" );
+		this.repaint();
 	}
 
 
 	/* ----------------- */
 	/*  Classe interne   */
 	/* ----------------- */
+	/* Gestion de la souris : on convertit la position de la souris en pixel de l'image. */
 	private class GereSouris extends MouseAdapter
 	{
 		public void mousePressed( MouseEvent e )
 		{
-			if ( PanelDecoupe.this.image == null || !SwingUtilities.isLeftMouseButton( e ) ) return;
-
-			PanelDecoupe.this.debut   = e.getPoint();
-			PanelDecoupe.this.courant = e.getPoint();
+			appuyer( e.getX() / zoom, e.getY() / zoom );
 		}
 
 		public void mouseDragged( MouseEvent e )
 		{
-			if ( PanelDecoupe.this.debut == null ) return;
-
-			PanelDecoupe.this.courant = e.getPoint();
-			PanelDecoupe.this.scrollRectToVisible( new Rectangle( e.getX(), e.getY(), 1, 1 ) );
-			PanelDecoupe.this.repaint();
-		}
-
-		public void mouseReleased( MouseEvent e )
-		{
-			Point debut = PanelDecoupe.this.debut;
-
-			if ( debut == null ) return;
-
-			PanelDecoupe.this.debut   = null;
-			PanelDecoupe.this.courant = null;
-
-			// on retient la sélection si c'est un vrai rectangle qui part de l'image (le point de départ donne la couleur du fond)
-			if ( debut.x != e.getX() && debut.y != e.getY()
-			  && debut.x < PanelDecoupe.this.image.getWidth() && debut.y < PanelDecoupe.this.image.getHeight() )
-			{
-				PanelDecoupe.this.selDebut = debut;
-				PanelDecoupe.this.selFin   = e.getPoint();
-			}
-
-			PanelDecoupe.this.repaint();
+			glisser( e.getX() / zoom, e.getY() / zoom );
 		}
 	}
 }
