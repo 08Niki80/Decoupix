@@ -20,7 +20,7 @@ import appli.utils.Style;
 public class PanelEnregistrement extends JPanel implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
 	private Controleur   ctrl;
 	private FrameDecoupe frameMere;
@@ -120,7 +120,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 	/*
 	 * Vérifie la saisie puis découpe et enregistre la sélection.
-	 * "000" donne nom001.png, nom002.png... ; sans redimensionnement, largeur et hauteur valent 0.
+	 * "000" donne nom001.png, nom002.png... , sans redimensionnement, largeur et hauteur valent 0.
 	 */
 	public void enregistrer()
 	{

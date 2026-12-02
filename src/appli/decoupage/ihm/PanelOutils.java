@@ -17,7 +17,7 @@ import appli.utils.Style;
 public class PanelOutils extends JPanel implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
 	private FrameDecoupe  frameMere;
 

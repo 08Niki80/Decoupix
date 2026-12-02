@@ -21,7 +21,7 @@ import appli.utils.OutilMain;
 public class PanelDecoupe extends JPanel
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
 	private Controleur   ctrl;
 	private FrameDecoupe frameMere;

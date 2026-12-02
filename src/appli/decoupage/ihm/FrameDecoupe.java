@@ -19,7 +19,7 @@ import appli.utils.Style;
 public class FrameDecoupe extends JFrame
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
 	private Controleur          ctrl;
 	private PanelDecoupe        panelDecoupe;
@@ -109,7 +109,7 @@ public class FrameDecoupe extends JFrame
 		if ( fichier != null ) this.ouvrirImage( fichier );
 	}
 
-	/* Le fond est d'abord la couleur du pixel en haut à gauche ; les fichiers prennent le nom de l'image. */
+	/* Le fond est d'abord la couleur du pixel en haut à gauche, les fichiers prennent le nom de l'image. */
 	private void ouvrirImage( File fichier )
 	{
 		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
