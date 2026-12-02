@@ -17,8 +17,10 @@ et comme icône sur les boutons d'outils. Une image absente est remplacée par l
 | `gomme.png`       | Gomme (mode Calque)          | coin bas gauche (centre de la zone gommée) |
 | `copier.png`      | Copier le calque             | (bouton seulement)                   |
 | `coller.png`      | Coller le calque             | (bouton seulement)                   |
-| `poubelle.png`    | Supprimer le calque actif    | (bouton seulement)                   |
 | `balai.png`       | Vider le calque actif        | (bouton seulement)                   |
+| `fleche_haut.png` | Passer le calque devant (16 x 16) | (bouton seulement)              |
+| `fleche_bas.png`  | Passer le calque derrière (16 x 16) | (bouton seulement)            |
+| `forme_libre.png`, `forme_points.png`, `forme_rectangle.png`, `forme_cercle.png` | Liste « Forme » du mode Calque (16 x 16) | (liste seulement) |
 
 - Format PNG avec fond transparent, idéalement **32 x 32 pixels** (taille des curseurs du système ;
   une autre taille est redimensionnée et peut devenir floue).

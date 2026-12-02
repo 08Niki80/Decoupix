@@ -8,141 +8,108 @@ import java.util.List;
 import appli.utils.PotDePeinture;
 import appli.utils.Source;
 
+/**
+ * Image à découper : pot de peinture avec annulation, et découpe des imagettes numérotées
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ */
 public class Decoupeur
 {
-	private Source source;
-	private File fichierSource;
-	private int numeroImagette = 1;
-	private Source derniereImagette;
+	private Source       source;
+	private Source       derniereImagette;
+	private int          numeroImagette;
+	private List<Source> historique;
 
-	/** Images avant chaque coup de pot de peinture, pour pouvoir annuler. */
-	private List<Source> historique = new ArrayList<Source>();
 
-	public Decoupeur(String nomFic)
+	public Decoupeur( String nomFic )
 	{
-		this.source = new Source(nomFic);
-		this.fichierSource = new File(nomFic).getAbsoluteFile();
+		this.source         = new Source( nomFic );
+		this.numeroImagette = 1;
+		this.historique     = new ArrayList<Source>();
 	}
 
-	public BufferedImage getImage()
+
+	public BufferedImage getImage() { return this.source.getImage(); }
+
+	/* Null si hors de l'image. */
+	public Integer getCouleur( int x, int y ) { return this.source.getCouleur( x, y ); }
+
+	public BufferedImage getDerniereImagette()
 	{
-		return this.source.getImage();
+		if ( this.derniereImagette == null ) return null;
+
+		return this.derniereImagette.getImage();
 	}
 
-	/* couleur RGB du pixel (x, y), null si hors de l'image (utilisée par la pipette) */
-	public Integer getCouleur(int x, int y)
-	{
-		return this.source.getCouleur(x, y);
-	}
 
-	/* Pot de peinture : retourne vrai si au moins un pixel a été modifié */
-	public boolean remplir(int x, int y, int couleur)
+	/* Vrai si au moins un pixel a changé. */
+	public boolean remplir( int x, int y, int couleur )
 	{
 		Source avant = this.source.copier();
 
-		if (PotDePeinture.remplir(this.source, x, y, couleur) == 0)
-			return false;
+		if ( PotDePeinture.remplir( this.source, x, y, couleur ) == 0 ) return false;
 
-		this.historique.add(avant);
+		this.historique.add( avant );
 		return true;
 	}
 
-	/* Annule le dernier remplissage : retourne faux s'il n'y a rien à annuler */
+	/* Faux s'il n'y a rien à annuler. */
 	public boolean annuler()
 	{
-		if (this.historique.isEmpty())
-			return false;
+		if ( this.historique.isEmpty() ) return false;
 
-		this.source = this.historique.remove(this.historique.size() - 1);
+		this.source = this.historique.remove( this.historique.size() - 1 );
 		return true;
 	}
 
-	/**
-	 * Découpe la plus petite zone de la sélection contenant tous les pixels qui ne sont pas de la couleur de fond
-	 * (boîte englobante), puis la redimensionne seulement si sa taille n'est pas celle demandée.
-	 * @param couleurFond couleur RGB choisie à la pipette
-	 * @param largeurDim  largeur voulue (0 : pas de redimensionnement)
-	 * @param hauteurDim  hauteur voulue (0 : pas de redimensionnement)
+	/*
+	 * Découpe le plus petit rectangle de la sélection qui contient tous les pixels autres que le fond,
+	 * le redimensionne si une taille est demandée (largeurDim et hauteurDim > 0), puis l'enregistre.
 	 */
-	public File Imagette(int x1, int x2, int y1, int y2, int couleurFond, int largeurDim, int hauteurDim, String nomBase, int nbZero, String dossierSortie)
+	public File decouper( int x1, int y1, int x2, int y2, int couleurFond, int largeurDim, int hauteurDim,
+	                      String nomBase, int nbZeros, String dossierSortie )
 	{
-		int largeur = source.getLargeur();
-		int hauteur = source.getHauteur();
-		if (largeur <= 0 || hauteur <= 0)
-		{
-			throw new IllegalStateException("L’image source n’a pas pu être chargée.");
-		}
+		int    debutX = Math.max( 0, Math.min( x1, x2 ) );
+		int    finX   = Math.min( this.source.getLargeur() - 1, Math.max( x1, x2 ) );
+		int    debutY = Math.max( 0, Math.min( y1, y2 ) );
+		int    finY   = Math.min( this.source.getHauteur() - 1, Math.max( y1, y2 ) );
+		int    minX   = Integer.MAX_VALUE;
+		int    minY   = Integer.MAX_VALUE;
+		int    maxX   = -1;
+		int    maxY   = -1;
+		Source imagette;
 
-		int debutX = Math.max(0, Math.min(x1, x2));
-		int finX = Math.min(largeur - 1, Math.max(x1, x2));
-		int debutY = Math.max(0, Math.min(y1, y2));
-		int finY = Math.min(hauteur - 1, Math.max(y1, y2));
-		if (debutX > finX || debutY > finY)
-		{
-			throw new IllegalArgumentException("La sélection est en dehors de l’image.");
-		}
+		if ( debutX > finX || debutY > finY ) throw new IllegalArgumentException( "La sélection est en dehors de l'image." );
 
-		couleurFond = couleurFond & 0x00FFFFFF;
-
-		int minX = Integer.MAX_VALUE;
-		int minY = Integer.MAX_VALUE;
-		int maxX = -1;
-		int maxY = -1;
-
-		for (int y = debutY; y <= finY; y++)
-		{
-			for (int x = debutX; x <= finX; x++)
-			{
-				if (source.getCouleur(x, y) != couleurFond)
+		for ( int y = debutY; y <= finY; y++ )
+			for ( int x = debutX; x <= finX; x++ )
+				if ( this.source.getCouleur( x, y ) != ( couleurFond & 0x00FFFFFF ) )
 				{
-					minX = Math.min(minX, x);
-					maxX = Math.max(maxX, x);
-					minY = Math.min(minY, y);
-					maxY = Math.max(maxY, y);
+					minX = Math.min( minX, x );
+					maxX = Math.max( maxX, x );
+					minY = Math.min( minY, y );
+					maxY = Math.max( maxY, y );
 				}
-			}
-		}
 
-		if (maxX < 0)
-		{
-			throw new IllegalArgumentException("La sélection ne contient que la couleur de fond.");
-		}
+		if ( maxX < 0 ) throw new IllegalArgumentException( "La sélection ne contient que la couleur de fond." );
 
-		Source imagette = source.extraire(minX, minY, maxX - minX + 1, maxY - minY + 1);
+		imagette = this.source.extraire( minX, minY, maxX - minX + 1, maxY - minY + 1 );
 
-		if (largeurDim > 0 && hauteurDim > 0
-		 && (imagette.getLargeur() != largeurDim || imagette.getHauteur() != hauteurDim))
-		{
-			imagette = imagette.redimensionner(largeurDim, hauteurDim);
-		}
+		if ( largeurDim > 0 && hauteurDim > 0
+		  && ( imagette.getLargeur() != largeurDim || imagette.getHauteur() != hauteurDim ) )
+			imagette = imagette.redimensionner( largeurDim, hauteurDim );
 
 		this.derniereImagette = imagette;
-		return sauvegarderImagette(imagette, nomBase,  nbZero,  dossierSortie);
+		return this.sauvegarder( imagette, nomBase, nbZeros, dossierSortie );
 	}
 
-	private File sauvegarderImagette(Source imagette, String nomBase, int nbZero, String dossierSortie)
+	/* nomBase + numéro sur nbZeros chiffres : perso001.png, perso002.png... */
+	private File sauvegarder( Source imagette, String nomBase, int nbZeros, String dossierSortie )
 	{
-		File fichierImagette;
-		int numero;
+		File fichier = new File( dossierSortie, nomBase + String.format( "%0" + nbZeros + "d", this.numeroImagette ) + ".png" );
 
-		numero = numeroImagette++;
-		String nomFichier = nomBase + String.format("%0" + nbZero + "d", numero) + ".png";
-		fichierImagette = new File(dossierSortie, nomFichier);
+		if ( !imagette.sauvegarder( fichier.getPath() ) ) throw new IllegalStateException( "Impossible d'écrire " + fichier.getPath() );
 
-		if (!imagette.sauvegarder(fichierImagette.getPath()))
-		{
-			throw new IllegalStateException("Impossible d’écrire " + fichierImagette.getPath());
-		}
-
-		return fichierImagette;
-	}
-
-	/* dernière imagette découpée (null si aucune), pour l'aperçu */
-	public BufferedImage getDerniereImagette()
-	{
-		if (this.derniereImagette == null)
-			return null;
-
-		return this.derniereImagette.getImage();
+		this.numeroImagette++;
+		return fichier;
 	}
 }

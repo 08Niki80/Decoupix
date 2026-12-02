@@ -1,4 +1,4 @@
 package appli.utils;
 
-/** Coordonnées d'un pixel (utilisé par la file du pot de peinture, comme TP2 RemplirZone). */
-public record Point(int x, int y) {}
+/** Coordonnées d'un pixel de l'image. */
+public record Point( int x, int y ) {}

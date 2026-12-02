@@ -9,11 +9,11 @@ import java.io.File;
 import appli.calque.Controleur;
 import appli.utils.Dialogues;
 import appli.utils.OutilMain;
+import appli.utils.Style;
 
 /**
- * Frame du mode Calque : l'image et ses calques au centre, les outils et les calques à droite,
- * et une ligne de message en bas
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Fenêtre du mode Calque : dessin au centre, outils et calques à droite, message en bas
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameCalque extends JFrame
 {
@@ -34,12 +34,11 @@ public class FrameCalque extends JFrame
 	/* ----------------- */
 	public FrameCalque( Controleur ctrl )
 	{
-		JPanel      panelDroite;
 		JScrollPane scrollImage;
 
 		this.ctrl = ctrl;
 
-		this.setTitle ( "Decoupix - Calque" );
+		this.setTitle ( "Découpix - Calque" );
 		this.setSize  ( 1280, 800 );
 		this.setLayout( new BorderLayout() );
 
@@ -49,10 +48,8 @@ public class FrameCalque extends JFrame
 		this.panelDessin  = new PanelDessin ( this.ctrl, this );
 		this.panelOutils  = new PanelOutils ( this );
 		this.panelCalques = new PanelCalques( this );
-		this.lblMessage   = new JLabel( "Ouvrez une image : menu Fichier > Ouvrir (Ctrl+O)" );
-
-		panelDroite = new JPanel( new BorderLayout() );
-		scrollImage = new JScrollPane( this.panelDessin );
+		this.lblMessage   = new JLabel( "Ouvrez une image ou un calque .calc : menu Fichier > Ouvrir (Ctrl+O)" );
+		scrollImage       = new JScrollPane( this.panelDessin );
 
 		this.panelDessin.setOutilMain( new OutilMain( scrollImage ) );
 
@@ -62,12 +59,9 @@ public class FrameCalque extends JFrame
 		/* ------------------------------- */
 		this.setJMenuBar( new MenuBarre( this ) );
 
-		panelDroite.add( this.panelOutils , BorderLayout.NORTH );
-		panelDroite.add( this.panelCalques, BorderLayout.CENTER );
-
-		this.add( scrollImage    , BorderLayout.CENTER );
-		this.add( panelDroite    , BorderLayout.EAST   );
-		this.add( this.lblMessage, BorderLayout.SOUTH  );
+		this.add( scrollImage, BorderLayout.CENTER );
+		this.add( Style.panneauLateral( new JComponent[] { this.panelOutils, this.panelCalques } ), BorderLayout.EAST );
+		this.add( Style.barreMessage( this.lblMessage ), BorderLayout.SOUTH );
 
 
 		/* --------------------------- */
@@ -84,87 +78,35 @@ public class FrameCalque extends JFrame
 	/*  Accesseurs       */
 	/* ----------------- */
 	public Outil   getOutil       ()               { return this.panelOutils .getOutil       ();          }
+	public Forme   getForme       ()               { return this.panelOutils .getForme       ();          }
 	public int     getCouleur     ()               { return this.panelOutils .getCouleur     ();          }
 	public int     getEpaisseur   ()               { return this.panelOutils .getEpaisseur   ();          }
 	public int     getCalqueActif ()               { return this.panelCalques.getCalqueActif ();          }
-	public int     getNbCalques   ()               { return this.ctrl        .getNbCalques   ();          }
-	public boolean isCalqueVisible( int numCalque ) { return this.ctrl        .isCalqueVisible( numCalque ); }
 	public boolean isFondVisible  ()               { return this.panelCalques.isFondVisible  ();          }
+	public int     getNbCalques   ()               { return this.ctrl        .getNbCalques   ();          }
+	public String  getNomCalque   ( int numCalque ) { return this.ctrl        .getNomCalque   ( numCalque ); }
+	public boolean isCalqueVisible( int numCalque ) { return this.ctrl        .isCalqueVisible( numCalque ); }
+	public int     getOpacite     ( int numCalque ) { return this.ctrl        .getOpacite     ( numCalque ); }
 
 
 	/* ----------------- */
-	/*  Autres méthodes  */
+	/*  Affichage        */
 	/* ----------------- */
-	public void zoomAvant   ()              { this.panelDessin.zoomAvant  ();       }
-	public void zoomArriere ()              { this.panelDessin.zoomArriere();       }
-	public void finirTrait  ()              { this.panelDessin.finirTrait ();       }
-
-	/*
-	 * Redessine l'image et ses calques, et rend "Finir le trait" cliquable seulement
-	 * s'il y a un trait en cours sur le calque actif.
-	 */
+	/* Redessine, et "Finir le trait" n'est cliquable que pendant un tracé point par point. */
 	public void majAffichage()
 	{
 		this.panelDessin.repaint();
 		this.panelOutils.setTraitEnCours( this.ctrl.getDernierPoint( this.getCalqueActif() ) != null );
 	}
 
-	public void afficherZoom( int zoom )
-	{
-		this.panelOutils.setZoom( zoom );
-	}
+	public void afficherMessage( String message ) { this.lblMessage.setText( message ); }
+	public void afficherZoom   ( int zoom       ) { this.panelOutils.setZoom( zoom );   }
 
-	/* Oeil d'un calque : on le montre ou on le cache. */
-	public void setCalqueVisible( int numCalque, boolean visible )
-	{
-		this.ctrl.setCalqueVisible( numCalque, visible );
-		this.majAffichage();
-	}
+	public void zoomAvant  () { this.panelDessin.zoomAvant  (); }
+	public void zoomArriere() { this.panelDessin.zoomArriere(); }
+	public void finirTrait () { this.panelDessin.finirTrait (); }
 
-	/* Bouton + : ajoute un calque vide à la fin de la liste, et il devient le calque actif. */
-	public void ajouterCalque()
-	{
-		if ( !this.ctrl.ajouterCalque() )
-		{
-			this.afficherMessage( "Ouvrez d'abord une image." );
-			return;
-		}
-
-		this.panelCalques.setCalqueActif( this.getNbCalques() - 1 );
-		this.majAffichage();
-		this.afficherMessage( "Calque " + this.getNbCalques() + " ajouté." );
-	}
-
-	/*
-	 * Poubelle : supprime le calque actif et son dessin, après confirmation (on ne peut pas l'annuler).
-	 * On garde toujours au moins un calque. Le calque d'avant devient le calque actif.
-	 */
-	public void supprimerCalque()
-	{
-		int actif = this.getCalqueActif();
-		int reponse;
-
-		if ( this.getNbCalques() <= 1 )
-		{
-			this.afficherMessage( "Il faut garder au moins un calque." );
-			return;
-		}
-
-		reponse = JOptionPane.showConfirmDialog( this, "Supprimer le calque " + ( actif + 1 ) + " et son dessin ?\n"
-		                                             + "On ne pourra pas l'annuler.", "Supprimer un calque",
-		                                         JOptionPane.YES_NO_OPTION );
-		if ( reponse != JOptionPane.YES_OPTION ) return;
-
-		this.ctrl.supprimerCalque( actif );
-		this.panelCalques.setCalqueActif( Math.max( 0, actif - 1 ) );
-		this.majAffichage();
-		this.afficherMessage( "Calque " + ( actif + 1 ) + " supprimé." );
-	}
-
-	/*
-	 * Changement d'outil : nouveau curseur, et le trait en cours est terminé
-	 * (en revenant au crayon, le premier clic commence un nouveau trait).
-	 */
+	/* Changer d'outil ou de forme termine le tracé point par point en cours. */
 	public void changerOutil( Outil outil )
 	{
 		this.panelDessin.majCurseur( outil );
@@ -172,67 +114,52 @@ public class FrameCalque extends JFrame
 		this.majAffichage();
 	}
 
-	public void afficherMessage( String message )
+
+	/* ----------------- */
+	/*  Calques          */
+	/* ----------------- */
+	public void setCalqueVisible( int numCalque, boolean visible )
 	{
-		this.lblMessage.setText( message );
+		this.ctrl.setCalqueVisible( numCalque, visible );
+		this.majAffichage();
 	}
 
-	/* Ouvre le sélecteur de fichier (menu Fichier > Ouvrir) puis l'image choisie, après avoir prévenu si le dessin n'est pas enregistré. */
-	public void choisirImage()
+	public void setOpacite( int numCalque, int opacite )
 	{
-		File fichier;
+		if ( opacite == this.ctrl.getOpacite( numCalque ) ) return;
 
-		if ( !this.confirmerPerte() ) return;
-
-		fichier = Dialogues.choisirImage( this );
-
-		if ( fichier != null ) this.ouvrirImage( fichier );
+		this.ctrl.setOpacite( numCalque, opacite );
+		this.majAffichage();
 	}
 
-	/* Charge l'image avec un premier calque vide. On garde son nom sans extension pour nommer le fichier enregistré. */
-	private void ouvrirImage( File fichier )
+	public void avancerCalque( int numCalque )
 	{
-		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
-		{
-			Dialogues.erreur( this, "Impossible d'ouvrir l'image : " + fichier.getName() );
-			return;
-		}
+		if ( !this.ctrl.avancerCalque( numCalque ) ) return;
 
-		this.nomImage = Dialogues.nomSansExtension( fichier );
-		this.panelDessin .nouvelleImage();
-		this.panelCalques.setCalqueActif( 0 );
-		this.afficherMessage( "Image ouverte : " + fichier.getName() + ". Clic gauche : placer un point, clic droit ou \"Finir le trait\" : couper le trait." );
+		this.suivreCalqueActif( numCalque, numCalque + 1 );
+		this.afficherMessage  ( this.getNomCalque( numCalque + 1 ) + " passe devant." );
 	}
 
-	/*
-	 * Enregistre en PNG le ou les calques visibles (menu Fichier > Enregistrer les calques visibles) :
-	 * ils sont empilés dans une seule image, sans l'image de fond. Le nom proposé est perso_calques.png
-	 */
-	public void enregistrer()
+	public void reculerCalque( int numCalque )
 	{
-		JFileChooser choix;
-		File         fichier;
+		if ( !this.ctrl.reculerCalque( numCalque ) ) return;
 
-		if ( this.ctrl.getImage() == null )
-		{
-			this.afficherMessage( "Ouvrez d'abord une image." );
-			return;
-		}
-
-		choix = new JFileChooser( System.getProperty( "user.dir" ) );
-		choix.setSelectedFile( new File( System.getProperty( "user.dir" ), this.nomImage + "_calques.png" ) );
-
-		if ( choix.showSaveDialog( this ) != JFileChooser.APPROVE_OPTION ) return;
-
-		fichier = choix.getSelectedFile();
-
-		if ( this.ctrl.enregistrerDessin( fichier.getAbsolutePath() ) )
-			this.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() );
-		else
-			Dialogues.erreur( this, "Impossible d'enregistrer les calques." );
+		this.suivreCalqueActif( numCalque, numCalque - 1 );
+		this.afficherMessage  ( this.getNomCalque( numCalque - 1 ) + " passe derrière." );
 	}
 
-	/* Annule la dernière modification du calque actif (menu Édition > Annuler). */
+	/* Après l'échange de deux calques, le calque actif reste le même calque. */
+	private void suivreCalqueActif( int num1, int num2 )
+	{
+		int actif = this.getCalqueActif();
+
+		if      ( actif == num1 ) actif = num2;
+		else if ( actif == num2 ) actif = num1;
+
+		this.panelCalques.setCalqueActif( actif );
+		this.majAffichage();
+	}
+
 	public void annuler()
 	{
 		if ( this.ctrl.annuler( this.getCalqueActif() ) )
@@ -249,59 +176,143 @@ public class FrameCalque extends JFrame
 	public void copier()
 	{
 		this.ctrl.copier( this.getCalqueActif() );
-		this.afficherMessage( "Calque " + ( this.getCalqueActif() + 1 ) + " copié : choisissez un autre calque puis Coller." );
+		this.afficherMessage( this.getNomCalque( this.getCalqueActif() ) + " copié : choisissez un autre calque puis Coller." );
 	}
 
-	/* Le calque copié est ajouté par-dessus le dessin du calque actif. */
 	public void coller()
 	{
-		if ( this.ctrl.coller( this.getCalqueActif() ) )
-		{
-			this.majAffichage();
-			this.afficherMessage( "Collé dans le calque " + ( this.getCalqueActif() + 1 ) + " (Ctrl+Z pour annuler)" );
-		}
-		else
+		if ( !this.ctrl.coller( this.getCalqueActif() ) )
 		{
 			this.afficherMessage( "Rien à coller : copiez d'abord un calque." );
+			return;
 		}
+
+		this.majAffichage();
+		this.afficherMessage( "Collé dans " + this.getNomCalque( this.getCalqueActif() ) + " (Ctrl+Z pour annuler)" );
 	}
 
-	/* Balai : vide le calque actif (son dessin redevient transparent). */
 	public void effacer()
 	{
 		this.ctrl.effacer( this.getCalqueActif() );
 		this.majAffichage();
-		this.afficherMessage( "Calque " + ( this.getCalqueActif() + 1 ) + " vidé (Ctrl+Z pour annuler)" );
+		this.afficherMessage( this.getNomCalque( this.getCalqueActif() ) + " vidé (Ctrl+Z pour annuler)" );
 	}
 
-	/*
-	 * Avant de perdre les calques (ouvrir une autre image, quitter) : s'ils ont été modifiés
-	 * depuis le dernier enregistrement, on demande confirmation. Retourne vrai si on peut continuer.
-	 */
+
+	/* ----------------- */
+	/*  Fichiers         */
+	/* ----------------- */
+	/* Fichier > Ouvrir : une image, ou un .calc qui se charge dans le calque actif. */
+	public void choisirImage()
+	{
+		File fichier = Dialogues.choisirImage( this );
+
+		if ( fichier == null ) return;
+
+		if      ( fichier.getName().toLowerCase().endsWith( ".calc" ) ) this.ouvrirCalque( fichier );
+		else if ( this.confirmerPerte() )                               this.ouvrirImage ( fichier );
+	}
+
+	private void ouvrirImage( File fichier )
+	{
+		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
+		{
+			Dialogues.erreur( this, "Impossible d'ouvrir l'image : " + fichier.getName() );
+			return;
+		}
+
+		this.nomImage = Dialogues.nomSansExtension( fichier );
+		this.panelDessin .nouvelleImage();
+		this.panelCalques.setCalqueActif( 0 );
+		this.majAffichage();
+		this.afficherMessage( "Image ouverte : " + fichier.getName() + ". Choisissez un outil et une forme, puis dessinez." );
+	}
+
+	/* Sans image ouverte, le .calc s'ouvre sur un fond blanc de sa taille. */
+	private void ouvrirCalque( File fichier )
+	{
+		boolean sansImage = this.ctrl.getImage() == null;
+
+		if ( !this.ctrl.ouvrirCalque( fichier.getAbsolutePath(), this.getCalqueActif() ) )
+		{
+			Dialogues.erreur( this, "Impossible d'ouvrir le calque : " + fichier.getName() );
+			return;
+		}
+
+		if ( sansImage )
+		{
+			this.nomImage = Dialogues.nomSansExtension( fichier );
+			this.panelDessin.nouvelleImage();
+		}
+
+		this.panelCalques.setCalqueActif( this.getCalqueActif() );
+		this.majAffichage();
+		this.afficherMessage( fichier.getName() + " chargé dans " + this.getNomCalque( this.getCalqueActif() ) + " (Ctrl+Z pour annuler)" );
+	}
+
+	/* Fichier > Enregistrer le calque actif : perso_calque1.calc par défaut. */
+	public void enregistrerCalque()
+	{
+		int  actif   = this.getCalqueActif();
+		File fichier = this.choisirEnregistrement( this.getNomCalque( actif ).replace( " ", "" ).toLowerCase(), "calc" );
+
+		if ( fichier == null ) return;
+
+		if ( this.ctrl.enregistrerCalque( actif, fichier.getAbsolutePath() ) )
+			this.afficherMessage( this.getNomCalque( actif ) + " enregistré : " + fichier.getAbsolutePath() );
+		else
+			Dialogues.erreur( this, "Impossible d'enregistrer le calque." );
+	}
+
+	/* Nom proposé : nom de l'image + "_" + suffixe ; l'extension est rajoutée si on l'a effacée. Null si annulé. */
+	private File choisirEnregistrement( String suffixe, String extension )
+	{
+		JFileChooser choix;
+		File         fichier;
+
+		if ( this.ctrl.getImage() == null )
+		{
+			this.afficherMessage( "Ouvrez d'abord une image ou un calque." );
+			return null;
+		}
+
+		choix = new JFileChooser( System.getProperty( "user.dir" ) );
+		choix.setSelectedFile( new File( System.getProperty( "user.dir" ), this.nomImage + "_" + suffixe + "." + extension ) );
+
+		if ( choix.showSaveDialog( this ) != JFileChooser.APPROVE_OPTION ) return null;
+
+		fichier = choix.getSelectedFile();
+		if ( !fichier.getName().toLowerCase().endsWith( "." + extension ) ) fichier = new File( fichier.getPath() + "." + extension );
+
+		return fichier;
+	}
+
+	/* Vrai si rien n'est à perdre, ou si l'utilisateur accepte de perdre ses modifications. */
 	private boolean confirmerPerte()
 	{
-		int reponse;
-
 		if ( !this.ctrl.isModifie() ) return true;
 
-		reponse = JOptionPane.showConfirmDialog( this, "Les calques n'ont pas été enregistrés.\n"
-		                                             + "Continuer sans enregistrer ?", "Calques non enregistrés",
-		                                         JOptionPane.YES_NO_OPTION );
-
-		return reponse == JOptionPane.YES_OPTION;
+		return JOptionPane.showConfirmDialog( this, "Des calques ont été modifiés depuis leur dernier enregistrement.\n"
+		                                          + "Continuer sans enregistrer ?", "Calques non enregistrés",
+		                                      JOptionPane.YES_NO_OPTION ) == JOptionPane.YES_OPTION;
 	}
 
-	/* Menu Fichier > Quitter ou croix de la fenêtre. */
 	public void quitter()
 	{
 		if ( this.confirmerPerte() ) System.exit( 0 );
+	}
+
+	/* Menu Mode > Découpage, après avoir prévenu si des calques ne sont pas enregistrés. */
+	public void changerMode()
+	{
+		if ( this.confirmerPerte() ) this.ctrl.changerMode();
 	}
 
 
 	/* ----------------- */
 	/*  Classe interne   */
 	/* ----------------- */
-	/* Clic sur la croix de la fenêtre : on passe par quitter(), pour prévenir si le dessin n'est pas enregistré. */
+	/* La croix de la fenêtre passe par quitter(), pour prévenir avant de perdre le dessin. */
 	private class GereFenetre extends WindowAdapter
 	{
 		public void windowClosing( WindowEvent e )

@@ -5,143 +5,145 @@ import java.awt.image.BufferedImage;
 import appli.calque.ihm.FrameCalque;
 import appli.calque.model.Calqueur;
 import appli.utils.Point;
-import appli.menu.ihm.FrameMenu;
+import appli.utils.Source;
 
 /**
- * Contrôleur du mode Calque : fait le lien entre la fenêtre et le Calqueur
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Contrôleur du mode Calque : relie la fenêtre au Calqueur.
+ * Tant qu'aucune image n'est ouverte, calqueur vaut null et les méthodes ne font rien.
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Controleur
 {
-    private FrameMenu   frameMenu;
-    private FrameCalque frameCalque;
-    private Calqueur    calqueur;
+	private appli.menu.Controleur ctrlMenu;
+	private FrameCalque           frameCalque;
+	private Calqueur              calqueur;
 
-    public Controleur(FrameMenu frameMenu)
-    {
-        this.frameMenu = frameMenu;
-    }
 
-    public void initCalquer()
-    {
-        this.frameMenu.dispose();
-        this.frameCalque = new FrameCalque(this);
-    }
+	public Controleur( appli.menu.Controleur ctrlMenu )
+	{
+		this.ctrlMenu    = ctrlMenu;
+		this.frameCalque = new FrameCalque( this );
+	}
 
-    /** Charge l'image : retourne faux si ce n'est pas une image lisible (l'image en cours est alors gardée). */
-    public boolean chargerImage(String nomFic)
-    {
-        Calqueur nouveau = new Calqueur(nomFic);
+	/* Menu Mode > Découpage : la fenêtre se ferme et le mode Découpage s'ouvre. */
+	public void changerMode()
+	{
+		this.frameCalque.dispose();
+		this.ctrlMenu.initDecouper();
+	}
 
-        if (nouveau.getImage() == null)
-            return false;
 
-        this.calqueur = nouveau;
-        return true;
-    }
+	/* Faux si le fichier n'est pas une image (l'image en cours est gardée). */
+	public boolean chargerImage( String nomFic )
+	{
+		Calqueur nouveau = new Calqueur( nomFic );
 
-    /** Image de fond (null si aucune image n'est ouverte). */
-    public BufferedImage getImage()
-    {
-        return this.calqueur == null ? null : this.calqueur.getImage();
-    }
+		if ( nouveau.getImage() == null ) return false;
 
-    /** Vrai s'il y a des modifications pas encore enregistrées. */
-    public boolean isModifie()
-    {
-        return this.calqueur != null && this.calqueur.isModifie();
-    }
+		this.calqueur = nouveau;
+		return true;
+	}
 
-    /** Nombre de calques (0 tant qu'aucune image n'est ouverte). */
-    public int getNbCalques()
-    {
-        return this.calqueur == null ? 0 : this.calqueur.getNbCalques();
-    }
+	/* Charge un .calc dans le calque ; sans image ouverte, un fond blanc à sa taille est créé. */
+	public boolean ouvrirCalque( String nomFic, int num )
+	{
+		Source dessin = new Source( nomFic );
 
-    /** Ajoute un calque vide : faux si aucune image n'est ouverte. */
-    public boolean ajouterCalque()
-    {
-        if (this.calqueur == null) return false;
+		if ( dessin.getImage() == null ) return false;
 
-        this.calqueur.ajouterCalque();
-        return true;
-    }
+		if ( this.calqueur == null ) this.calqueur = new Calqueur( dessin.getLargeur(), dessin.getHauteur() );
 
-    /** Supprime le calque : faux s'il ne reste qu'un calque. */
-    public boolean supprimerCalque(int numCalque)
-    {
-        return this.calqueur != null && this.calqueur.supprimerCalque(numCalque);
-    }
+		this.calqueur.chargerCalque( num, dessin );
+		return true;
+	}
 
-    public boolean isCalqueVisible(int numCalque)
-    {
-        return this.calqueur != null && this.calqueur.isCalqueVisible(numCalque);
-    }
+	public boolean enregistrerCalque( int num, String nomFichier )
+	{
+		return this.calqueur != null && this.calqueur.enregistrerCalque( num, nomFichier );
+	}
 
-    public void setCalqueVisible(int numCalque, boolean visible)
-    {
-        if (this.calqueur != null) this.calqueur.setCalqueVisible(numCalque, visible);
-    }
 
-    public BufferedImage getImageCalque(int numCalque)
-    {
-        return this.calqueur == null ? null : this.calqueur.getImageCalque(numCalque);
-    }
+	public BufferedImage getImage  () { return this.calqueur == null ? null : this.calqueur.getImage();     }
+	public boolean       isModifie () { return this.calqueur != null && this.calqueur.isModifie();           }
+	public int           getNbCalques() { return this.calqueur == null ? 0 : this.calqueur.getNbCalques();   }
 
-    /** Dernier point du trait en cours sur le calque (null si aucun). */
-    public Point getDernierPoint(int numCalque)
-    {
-        return this.calqueur == null ? null : this.calqueur.getDernierPoint(numCalque);
-    }
+	public String        getNomCalque   ( int num ) { return this.calqueur == null ? ""   : this.calqueur.getNomCalque   ( num ); }
+	public boolean       isCalqueVisible( int num ) { return this.calqueur != null && this.calqueur.isCalqueVisible( num ); }
+	public BufferedImage getImageCalque ( int num ) { return this.calqueur == null ? null : this.calqueur.getImageCalque ( num ); }
+	public Point         getDernierPoint( int num ) { return this.calqueur == null ? null : this.calqueur.getDernierPoint( num ); }
+	public int           getOpacite     ( int num ) { return this.calqueur == null ? 100  : this.calqueur.getOpacite     ( num ); }
 
-    /** Crayon : place un point relié au précédent (couleur ARGB opaque). */
-    public void ajouterPoint(int numCalque, int x, int y, int couleurARGB, int epaisseur)
-    {
-        if (this.calqueur != null) this.calqueur.ajouterPoint(numCalque, x, y, couleurARGB, epaisseur);
-    }
+	public void setCalqueVisible( int num, boolean visible )
+	{
+		if ( this.calqueur != null ) this.calqueur.setCalqueVisible( num, visible );
+	}
 
-    /** Gomme : efface une zone carrée autour du pixel. */
-    public void gommer(int numCalque, int x, int y, int epaisseur)
-    {
-        if (this.calqueur != null) this.calqueur.gommer(numCalque, x, y, epaisseur);
-    }
+	public void setOpacite( int num, int opacite )
+	{
+		if ( this.calqueur != null ) this.calqueur.setOpacite( num, opacite );
+	}
 
-    public void finirTrait(int numCalque)
-    {
-        if (this.calqueur != null) this.calqueur.finirTrait(numCalque);
-    }
+	public boolean avancerCalque( int num ) { return this.calqueur != null && this.calqueur.avancerCalque( num ); }
+	public boolean reculerCalque( int num ) { return this.calqueur != null && this.calqueur.reculerCalque( num ); }
 
-    /** Pot de peinture : vrai si le calque a été modifié. */
-    public boolean remplir(int numCalque, int x, int y, int couleur)
-    {
-        return this.calqueur != null && this.calqueur.remplir(numCalque, x, y, couleur);
-    }
 
-    /** Annule la dernière modification du calque : vrai si quelque chose a été annulé. */
-    public boolean annuler(int numCalque)
-    {
-        return this.calqueur != null && this.calqueur.annuler(numCalque);
-    }
+	public void ajouterPoint( int num, int x, int y, int couleurARGB, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.ajouterPoint( num, x, y, couleurARGB, epaisseur );
+	}
 
-    public void effacer(int numCalque)
-    {
-        if (this.calqueur != null) this.calqueur.effacer(numCalque);
-    }
+	public void finirTrait( int num )
+	{
+		if ( this.calqueur != null ) this.calqueur.finirTrait( num );
+	}
 
-    public void copier(int numCalque)
-    {
-        if (this.calqueur != null) this.calqueur.copier(numCalque);
-    }
+	public void commencerTraitLibre( int num, int x, int y, int couleurARGB, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.commencerTraitLibre( num, x, y, couleurARGB, epaisseur );
+	}
 
-    /** Colle le calque copié : faux si rien n'a été copié. */
-    public boolean coller(int numCalque)
-    {
-        return this.calqueur != null && this.calqueur.coller(numCalque);
-    }
+	public void continuerTraitLibre( int num, int x, int y, int couleurARGB, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.continuerTraitLibre( num, x, y, couleurARGB, epaisseur );
+	}
 
-    /** Enregistre les calques visibles empilés dans un seul PNG (sans l'image de fond). */
-    public boolean enregistrerDessin(String nomFichier)
-    {
-        return this.calqueur != null && this.calqueur.enregistrerDessin(nomFichier);
-    }
+	public void dessinerRectangle( int num, int x1, int y1, int x2, int y2, int couleurARGB, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.dessinerRectangle( num, x1, y1, x2, y2, couleurARGB, epaisseur );
+	}
+
+	public void dessinerCercle( int num, int x1, int y1, int x2, int y2, int couleurARGB, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.dessinerCercle( num, x1, y1, x2, y2, couleurARGB, epaisseur );
+	}
+
+	public void gommer( int num, int x, int y, int epaisseur )
+	{
+		if ( this.calqueur != null ) this.calqueur.gommer( num, x, y, epaisseur );
+	}
+
+	public boolean remplir( int num, int x, int y, int couleur )
+	{
+		return this.calqueur != null && this.calqueur.remplir( num, x, y, couleur );
+	}
+
+	public boolean annuler( int num )
+	{
+		return this.calqueur != null && this.calqueur.annuler( num );
+	}
+
+	public void effacer( int num )
+	{
+		if ( this.calqueur != null ) this.calqueur.effacer( num );
+	}
+
+	public void copier( int num )
+	{
+		if ( this.calqueur != null ) this.calqueur.copier( num );
+	}
+
+	public boolean coller( int num )
+	{
+		return this.calqueur != null && this.calqueur.coller( num );
+	}
 }

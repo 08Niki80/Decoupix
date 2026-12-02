@@ -6,13 +6,12 @@ import java.awt.Component;
 import java.io.File;
 
 /**
- * Boîtes de dialogue communes aux modes Découpe et Calque :
- * choisir l'image à ouvrir et afficher une erreur
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Boîtes de dialogue communes aux modes Découpe et Calque
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Dialogues
 {
-	/* Ouvre le sélecteur de fichier dans le dossier du projet : retourne l'image choisie, ou null si on annule. */
+	/* Fichier choisi dans le dossier du projet, ou null si on annule. */
 	public static File choisirImage( Component parent )
 	{
 		JFileChooser choix = new JFileChooser( System.getProperty( "user.dir" ) );
@@ -22,7 +21,7 @@ public class Dialogues
 		return choix.getSelectedFile();
 	}
 
-	/* Nom du fichier sans son extension : "perso.png" donne "perso" (sert à nommer les fichiers enregistrés). */
+	/* "perso.png" donne "perso". */
 	public static String nomSansExtension( File fichier )
 	{
 		String nom = fichier.getName();

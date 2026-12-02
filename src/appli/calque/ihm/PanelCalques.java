@@ -6,20 +6,19 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.*;
+import javax.swing.event.*;
 import java.util.ArrayList;
 import java.util.List;
 
 import appli.utils.Icones;
+import appli.utils.Style;
 
 /**
- * Liste des calques, dans un JScrollPane. Pour chacun : un oeil (ouvert = calque affiché, fermé = calque caché),
- * son nom (cliquer dessus le rend actif) et un crayon à côté du calque actif, celui qu'on modifie.
- * En haut : ajouter un calque (+), supprimer le calque actif (poubelle), et un oeil pour cacher l'image de fond
- * (pour ne voir que son dessin).
- * En bas : copier, coller (ajoute au dessin du calque actif) et vider le calque actif (balai).
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Oeil de l'image de fond, puis les 3 calques du plus proche (en haut) au plus loin,
+ * puis l'opacité, la copie, le collage et le vidage du calque actif
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class PanelCalques extends JPanel implements ActionListener
+public class PanelCalques extends JPanel implements ActionListener, ChangeListener
 {
 	/* ------------- */
 	/*  Attribut(s)  */
@@ -28,14 +27,16 @@ public class PanelCalques extends JPanel implements ActionListener
 
 	private int                 calqueActif;
 
+	private JToggleButton       btnOeilFond;
 	private JPanel              panelListe;
 	private List<JToggleButton> lstBtnOeil;
 	private List<JToggleButton> lstBtnCalque;
+	private List<JButton>       lstBtnAvancer;
+	private List<JButton>       lstBtnReculer;
 
-	private JToggleButton       btnOeilFond;
+	private JLabel              lblOpacite;
+	private JSlider             sldOpacite;
 
-	private JButton             btnAjouter;
-	private JButton             btnSupprimer;
 	private JButton             btnCopier;
 	private JButton             btnColler;
 	private JButton             btnEffacer;
@@ -46,33 +47,27 @@ public class PanelCalques extends JPanel implements ActionListener
 	/* ----------------- */
 	public PanelCalques( FrameCalque frameMere )
 	{
-		JPanel      panelHaut, panelTitre, panelAjouterSupprimer, panelFond, panelHautListe, panelBas, panelCopierColler;
-		JScrollPane scrollListe;
+		JPanel panelContenu, panelFond, panelBas, panelOpacite, panelCopierColler;
 
 		this.frameMere   = frameMere;
 		this.calqueActif = 0;
 
-		this.setLayout( new BorderLayout( 5, 5 ) );
-
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		panelHaut             = new JPanel( new BorderLayout( 5, 5 ) );
-		panelTitre            = new JPanel( new BorderLayout( 5, 5 ) );
-		panelAjouterSupprimer = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.btnAjouter       = new JButton( "+" );
-		this.btnSupprimer     = new JButton( Icones.icone( "poubelle.png" ) );
-
 		panelFond        = new JPanel( new BorderLayout( 5, 5 ) );
 		this.btnOeilFond = new JToggleButton( Icones.icone( "oeil_ferme.png" ), true );
 		this.btnOeilFond.setSelectedIcon( Icones.icone( "oeil.png" ) );
 
-		this.panelListe   = new JPanel( new GridLayout( 0, 1, 5, 5 ) );
-		this.lstBtnOeil   = new ArrayList<JToggleButton>();
-		this.lstBtnCalque = new ArrayList<JToggleButton>();
-		panelHautListe    = new JPanel( new BorderLayout() );
-		scrollListe       = new JScrollPane( panelHautListe, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-		                                                     JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
+		this.panelListe    = new JPanel( new GridLayout( 0, 1, 5, 5 ) );
+		this.lstBtnOeil    = new ArrayList<JToggleButton>();
+		this.lstBtnCalque  = new ArrayList<JToggleButton>();
+		this.lstBtnAvancer = new ArrayList<JButton>();
+		this.lstBtnReculer = new ArrayList<JButton>();
+
+		panelOpacite    = new JPanel( new BorderLayout( 5, 5 ) );
+		this.lblOpacite = new JLabel( "Opacité : 100 %" );
+		this.sldOpacite = new JSlider( 0, 100, 100 );
 
 		panelBas          = new JPanel( new BorderLayout( 5, 5 ) );
 		panelCopierColler = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
@@ -80,71 +75,60 @@ public class PanelCalques extends JPanel implements ActionListener
 		this.btnColler    = new JButton( "Coller", Icones.icone( "coller.png" ) );
 		this.btnEffacer   = new JButton( Icones.icone( "balai.png" ) );
 
+		panelContenu = new JPanel( new BorderLayout( 5, 5 ) );
+
 
 		/* ------------------------------- */
 		/*  Positionnement des composants  */
 		/* ------------------------------- */
-		panelAjouterSupprimer.add( this.btnAjouter   );
-		panelAjouterSupprimer.add( this.btnSupprimer );
-
-		panelTitre.add( new JLabel( "Calques" ), BorderLayout.CENTER );
-		panelTitre.add( panelAjouterSupprimer  , BorderLayout.EAST   );
-
 		panelFond.add( this.btnOeilFond             , BorderLayout.WEST   );
 		panelFond.add( new JLabel( "Image de fond" ), BorderLayout.CENTER );
-
-		panelHaut.add( panelTitre, BorderLayout.NORTH );
-		panelHaut.add( panelFond , BorderLayout.SOUTH );
-
-		panelHautListe.add( this.panelListe, BorderLayout.NORTH );
 
 		panelCopierColler.add( this.btnCopier );
 		panelCopierColler.add( this.btnColler );
 
+		panelOpacite.add( this.lblOpacite, BorderLayout.WEST   );
+		panelOpacite.add( this.sldOpacite, BorderLayout.CENTER );
+
+		panelBas.add( panelOpacite     , BorderLayout.NORTH  );
 		panelBas.add( panelCopierColler, BorderLayout.CENTER );
 		panelBas.add( this.btnEffacer  , BorderLayout.EAST   );
 
-		this.add( panelHaut  , BorderLayout.NORTH  );
-		this.add( scrollListe, BorderLayout.CENTER );
-		this.add( panelBas   , BorderLayout.SOUTH  );
+		panelContenu.add( panelFond      , BorderLayout.NORTH  );
+		panelContenu.add( this.panelListe, BorderLayout.CENTER );
+		panelContenu.add( panelBas       , BorderLayout.SOUTH  );
+
+		this.setLayout( new GridLayout( 1, 1 ) );
+		this.add( Style.section( "Calques", panelContenu ) );
 
 
 		/* --------------------------- */
 		/*  Activation des composants  */
 		/* --------------------------- */
-		this.btnOeilFond .addActionListener( this );
-		this.btnAjouter  .addActionListener( this );
-		this.btnSupprimer.addActionListener( this );
-		this.btnCopier   .addActionListener( this );
-		this.btnColler   .addActionListener( this );
-		this.btnEffacer  .addActionListener( this );
+		this.btnOeilFond.addActionListener( this );
+		this.btnCopier  .addActionListener( this );
+		this.btnColler  .addActionListener( this );
+		this.btnEffacer .addActionListener( this );
+		this.sldOpacite .addChangeListener( this );
 	}
 
 
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	/* Numéro du calque actif, à partir de 0. */
-	public int getCalqueActif()
-	{
-		return this.calqueActif;
-	}
-
-	/* Oeil de l'image de fond ouvert (bouton enfoncé) : l'image est affichée sous les calques. */
-	public boolean isFondVisible()
-	{
-		return this.btnOeilFond.isSelected();
-	}
+	public int     getCalqueActif() { return this.calqueActif;              }
+	public boolean isFondVisible () { return this.btnOeilFond.isSelected(); }
 
 
 	/* ----------------- */
 	/*  Modificateurs    */
 	/* ----------------- */
-	/* Rend le calque actif et met la liste à jour (le crayon se déplace à côté de lui). */
+	/* Le curseur d'opacité reprend la valeur du nouveau calque actif. */
 	public void setCalqueActif( int numCalque )
 	{
 		this.calqueActif = numCalque;
 		this.majListe();
+		this.sldOpacite.setValue( this.frameMere.getOpacite( numCalque ) );
 	}
 
 
@@ -152,43 +136,67 @@ public class PanelCalques extends JPanel implements ActionListener
 	/*  Autres méthodes  */
 	/* ----------------- */
 	/*
-	 * Reconstruit la liste : une ligne par calque, avec son oeil, son nom, et le crayon si c'est le calque actif.
-	 * On la refait entièrement après chaque changement (ajout, suppression, autre calque actif) :
-	 * c'est plus simple que de modifier les lignes une à une. La visibilité est lue dans le modèle.
+	 * Reconstruit les lignes (oeil, nom, crayon du calque actif, flèches devant / derrière).
+	 * Les listes de boutons suivent l'ordre des calques ; l'affichage est inversé pour avoir le plus proche en haut.
 	 */
 	private void majListe()
 	{
-		JPanel        panelLigne;
+		List<JPanel>  lstLignes = new ArrayList<JPanel>();
+		JPanel        panelLigne, panelDroite, panelFleches;
 		JToggleButton btnOeil, btnCalque;
+		JButton       btnAvancer, btnReculer;
 		JLabel        lblCrayon;
+		int           nbCalques = this.frameMere.getNbCalques();
 
-		this.panelListe  .removeAll();
-		this.lstBtnOeil  .clear();
-		this.lstBtnCalque.clear();
+		this.panelListe   .removeAll();
+		this.lstBtnOeil   .clear();
+		this.lstBtnCalque .clear();
+		this.lstBtnAvancer.clear();
+		this.lstBtnReculer.clear();
 
-		for ( int i = 0; i < this.frameMere.getNbCalques(); i++ )
+		for ( int i = 0; i < nbCalques; i++ )
 		{
 			btnOeil = new JToggleButton( Icones.icone( "oeil_ferme.png" ), this.frameMere.isCalqueVisible( i ) );
 			btnOeil.setSelectedIcon( Icones.icone( "oeil.png" ) );
 
-			btnCalque = new JToggleButton( "Calque " + ( i + 1 ), i == this.calqueActif );
+			btnCalque = new JToggleButton( this.frameMere.getNomCalque( i ), i == this.calqueActif );
 
 			lblCrayon = new JLabel();
 			lblCrayon.setPreferredSize( new Dimension( 32, 32 ) );
 			if ( i == this.calqueActif ) lblCrayon.setIcon( Icones.icone( "crayon.png" ) );
 
+			btnAvancer = new JButton( Icones.icone( "fleche_haut.png" ) );
+			btnReculer = new JButton( Icones.icone( "fleche_bas.png"  ) );
+			btnAvancer.setEnabled( i < nbCalques - 1 );
+			btnReculer.setEnabled( i > 0             );
+
+			panelFleches = new JPanel( new GridLayout( 2, 1 ) );
+			panelFleches.add( btnAvancer );
+			panelFleches.add( btnReculer );
+
+			panelDroite = new JPanel( new BorderLayout( 5, 5 ) );
+			panelDroite.add( lblCrayon   , BorderLayout.WEST );
+			panelDroite.add( panelFleches, BorderLayout.EAST );
+
 			panelLigne = new JPanel( new BorderLayout( 5, 5 ) );
-			panelLigne.add( btnOeil  , BorderLayout.WEST   );
-			panelLigne.add( btnCalque, BorderLayout.CENTER );
-			panelLigne.add( lblCrayon, BorderLayout.EAST   );
+			panelLigne.add( btnOeil    , BorderLayout.WEST   );
+			panelLigne.add( btnCalque  , BorderLayout.CENTER );
+			panelLigne.add( panelDroite, BorderLayout.EAST   );
 
-			this.panelListe  .add( panelLigne );
-			this.lstBtnOeil  .add( btnOeil    );
-			this.lstBtnCalque.add( btnCalque  );
+			lstLignes         .add( panelLigne );
+			this.lstBtnOeil   .add( btnOeil    );
+			this.lstBtnCalque .add( btnCalque  );
+			this.lstBtnAvancer.add( btnAvancer );
+			this.lstBtnReculer.add( btnReculer );
 
-			btnOeil  .addActionListener( this );
-			btnCalque.addActionListener( this );
+			btnOeil   .addActionListener( this );
+			btnCalque .addActionListener( this );
+			btnAvancer.addActionListener( this );
+			btnReculer.addActionListener( this );
 		}
+
+		for ( int i = nbCalques - 1; i >= 0; i-- )
+			this.panelListe.add( lstLignes.get( i ) );
 
 		this.panelListe.revalidate();
 		this.panelListe.repaint();
@@ -198,8 +206,9 @@ public class PanelCalques extends JPanel implements ActionListener
 	{
 		for ( int i = 0; i < this.lstBtnOeil.size(); i++ )
 		{
-			if ( e.getSource() == this.lstBtnOeil.get( i ) )
-				this.frameMere.setCalqueVisible( i, this.lstBtnOeil.get( i ).isSelected() );
+			if ( e.getSource() == this.lstBtnOeil   .get( i ) ) this.frameMere.setCalqueVisible( i, this.lstBtnOeil.get( i ).isSelected() );
+			if ( e.getSource() == this.lstBtnAvancer.get( i ) ) this.frameMere.avancerCalque   ( i );
+			if ( e.getSource() == this.lstBtnReculer.get( i ) ) this.frameMere.reculerCalque   ( i );
 
 			if ( e.getSource() == this.lstBtnCalque.get( i ) )
 			{
@@ -208,11 +217,16 @@ public class PanelCalques extends JPanel implements ActionListener
 			}
 		}
 
-		if ( e.getSource() == this.btnOeilFond  ) this.frameMere.majAffichage   ();
-		if ( e.getSource() == this.btnAjouter   ) this.frameMere.ajouterCalque  ();
-		if ( e.getSource() == this.btnSupprimer ) this.frameMere.supprimerCalque();
-		if ( e.getSource() == this.btnCopier    ) this.frameMere.copier         ();
-		if ( e.getSource() == this.btnColler    ) this.frameMere.coller         ();
-		if ( e.getSource() == this.btnEffacer   ) this.frameMere.effacer        ();
+		if ( e.getSource() == this.btnOeilFond ) this.frameMere.majAffichage();
+		if ( e.getSource() == this.btnCopier   ) this.frameMere.copier      ();
+		if ( e.getSource() == this.btnColler   ) this.frameMere.coller      ();
+		if ( e.getSource() == this.btnEffacer  ) this.frameMere.effacer     ();
+	}
+
+	/* Curseur d'opacité : appelée à chaque mouvement, l'image se met à jour pendant qu'on glisse. */
+	public void stateChanged( ChangeEvent e )
+	{
+		this.lblOpacite.setText( "Opacité : " + this.sldOpacite.getValue() + " %" );
+		this.frameMere.setOpacite( this.calqueActif, this.sldOpacite.getValue() );
 	}
 }

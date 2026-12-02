@@ -8,50 +8,28 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 /**
- * Aperçu du dernier sprite enregistré, agrandi ou réduit pour tenir dans un carré de 96 x 96 pixels
- * sans être déformé. Le fond blanc laisse voir les parties transparentes du sprite.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Aperçu de la dernière imagette enregistrée, dans un carré de 96 x 96 pixels sur fond blanc
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelApercu extends JPanel
 {
-	/* ------------- */
-	/*  Constantes   */
-	/* ------------- */
 	private static final int TAILLE = 96;
 
-
-	/* ------------- */
-	/*  Attribut(s)  */
-	/* ------------- */
 	private BufferedImage image;
 
 
-	/* ----------------- */
-	/*  Constructeur(s)  */
-	/* ----------------- */
 	public PanelApercu()
 	{
 		this.setPreferredSize( new Dimension( TAILLE, TAILLE ) );
 	}
 
-
-	/* ----------------- */
-	/*  Modificateurs    */
-	/* ----------------- */
 	public void setImage( BufferedImage image )
 	{
 		this.image = image;
 		this.repaint();
 	}
 
-
-	/* ----------------- */
-	/*  Autres méthodes  */
-	/* ----------------- */
-	/*
-	 * Le sprite est dessiné au centre, à l'échelle qui le fait tenir dans le carré :
-	 * la plus petite des deux règles de trois (en largeur et en hauteur), pour ne pas le déformer.
-	 */
+	/* Centré, à la plus petite des deux échelles (largeur, hauteur) pour ne pas le déformer. */
 	public void paintComponent( Graphics g )
 	{
 		double echelle;

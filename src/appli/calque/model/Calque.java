@@ -8,53 +8,67 @@ import appli.utils.PotDePeinture;
 import appli.utils.Source;
 
 /**
- * Un calque : une image transparente de la taille de l'image de fond, sur laquelle on décalque.
- * Chaque clic place un point, relié au point précédent par un trait.
- * Les états précédents sont gardés pour pouvoir annuler (20 au maximum, pour ne pas remplir la mémoire).
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Un calque : image transparente de la taille du fond, avec son historique pour annuler
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class Calque
 {
 	private static final int NB_ANNULATIONS = 20;
 
+	private String       nom;
 	private Source       source;
 	private boolean      visible;
+	private boolean      modifie;
+	private int          opacite;
+	private Source       affichage;
 	private Point        dernierPoint;
+	private Point        pointLibre;
 	private List<Source> historique = new ArrayList<Source>();
 
-	public Calque( int largeur, int hauteur )
+
+	public Calque( String nom, int largeur, int hauteur )
 	{
+		this.nom     = nom;
 		this.source  = new Source( largeur, hauteur );
 		this.visible = true;
+		this.opacite = 100;
 	}
 
-	public Source getSource()
+
+	public String  getNom      () { return this.nom;     }
+	public Source  getSource   () { return this.source;  }
+	public boolean isVisible   () { return this.visible; }
+
+	/* Modifié depuis le dernier enregistrement. */
+	public boolean isModifie   () { return this.modifie; }
+
+	/* Dernier point du tracé point par point (null si aucun tracé en cours). */
+	public Point getDernierPoint() { return this.dernierPoint; }
+
+	public int     getOpacite  () { return this.opacite; }
+
+	public void setVisible( boolean visible ) { this.visible = visible; }
+
+	/* De 0 (invisible) à 100 (opaque) ; seulement pour l'affichage, le .calc garde le dessin intact. */
+	public void setOpacite( int opacite )
 	{
-		return this.source;
+		this.opacite   = opacite;
+		this.affichage = null;
 	}
 
-	/* un calque caché n'est ni affiché, ni enregistré */
-	public boolean isVisible()
+	/* Dessin avec son opacité, recalculé seulement après un changement du dessin ou de l'opacité. */
+	public Source getAffichage()
 	{
-		return this.visible;
-	}
+		if ( this.opacite == 100 ) return this.source;
 
-	public void setVisible( boolean visible )
-	{
-		this.visible = visible;
-	}
+		if ( this.affichage == null ) this.affichage = this.source.avecOpacite( this.opacite );
 
-	/* dernier point placé du trait en cours (null si aucun trait n'est commencé) */
-	public Point getDernierPoint()
-	{
-		return this.dernierPoint;
+		return this.affichage;
 	}
+	public void setModifie( boolean modifie ) { this.modifie = modifie; }
 
-	/*
-	 * Place le point (x, y) et le relie au point précédent par un trait de la couleur et de l'épaisseur données.
-	 * Le premier point d'un trait est seulement colorié.
-	 * La couleur est en ARGB (opaque).
-	 */
+
+	/* Tracé point par point : relie le point au précédent. */
 	public void ajouterPoint( int x, int y, int couleurARGB, int epaisseur )
 	{
 		this.memoriser( this.source.copier() );
@@ -65,10 +79,45 @@ public class Calque
 		this.dernierPoint = new Point( x, y );
 	}
 
-	/*
-	 * Gomme : rend transparent un carré de côté epaisseur centré sur (x, y).
-	 * Chaque clic gomme sa propre zone, sans la relier au clic précédent.
-	 */
+	public void finirTrait()
+	{
+		this.dernierPoint = null;
+	}
+
+	/* Début d'un tracé libre : tout le tracé s'annule d'un seul Ctrl+Z. */
+	public void commencerTraitLibre( int x, int y, int couleurARGB, int epaisseur )
+	{
+		this.memoriser( this.source.copier() );
+		this.source.tracerPoint( x, y, couleurARGB, epaisseur );
+
+		this.pointLibre   = new Point( x, y );
+		this.dernierPoint = null;
+	}
+
+	public void continuerTraitLibre( int x, int y, int couleurARGB, int epaisseur )
+	{
+		if ( this.pointLibre == null ) return;
+
+		this.source.tracerLigne( this.pointLibre.x(), this.pointLibre.y(), x, y, couleurARGB, epaisseur );
+		this.pointLibre = new Point( x, y );
+		this.affichage  = null;
+	}
+
+	public void dessinerRectangle( int x1, int y1, int x2, int y2, int couleurARGB, int epaisseur )
+	{
+		this.memoriser( this.source.copier() );
+		this.source.tracerRectangle( x1, y1, x2, y2, couleurARGB, epaisseur );
+		this.dernierPoint = null;
+	}
+
+	public void dessinerCercle( int x1, int y1, int x2, int y2, int couleurARGB, int epaisseur )
+	{
+		this.memoriser( this.source.copier() );
+		this.source.tracerEllipse( x1, y1, x2, y2, couleurARGB, epaisseur );
+		this.dernierPoint = null;
+	}
+
+	/* Gomme point par point : efface un carré autour du point. */
 	public void gommer( int x, int y, int epaisseur )
 	{
 		this.memoriser( this.source.copier() );
@@ -76,29 +125,19 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* le prochain point commencera un nouveau trait */
-	public void finirTrait()
-	{
-		this.dernierPoint = null;
-	}
-
-	/*
-	 * Pot de peinture sur le calque : remplit la zone fermée par les traits autour de (x, y).
-	 * Retourne vrai si au moins un pixel a été modifié.
-	 */
+	/* Vrai si au moins un pixel a changé. */
 	public boolean remplir( int x, int y, int couleur )
 	{
 		Source avant = this.source.copier();
 
-		if ( PotDePeinture.remplir( this.source, x, y, couleur ) == 0 )
-			return false;
+		if ( PotDePeinture.remplir( this.source, x, y, couleur ) == 0 ) return false;
 
 		this.memoriser( avant );
 		this.dernierPoint = null;
 		return true;
 	}
 
-	/* ajoute le calque copié par-dessus le dessin existant (les parties transparentes de la copie ne cachent rien) */
+	/* Ajoute la copie par-dessus le dessin existant. */
 	public void coller( Source copie )
 	{
 		this.memoriser( this.source.copier() );
@@ -106,7 +145,15 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* vide le calque (redevient entièrement transparent) */
+	/* Remplace le dessin (fichier .calc) ; ce qui dépasse du calque est ignoré. */
+	public void charger( Source dessin )
+	{
+		this.memoriser( this.source );
+		this.source = new Source( this.source.getLargeur(), this.source.getHauteur() );
+		this.source.superposer( dessin );
+		this.dernierPoint = null;
+	}
+
 	public void effacer()
 	{
 		this.memoriser( this.source );
@@ -114,23 +161,25 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* revient à l'état d'avant la dernière modification : retourne faux s'il n'y a rien à annuler */
+	/* Faux s'il n'y a rien à annuler. */
 	public boolean annuler()
 	{
-		if ( this.historique.isEmpty() )
-			return false;
+		if ( this.historique.isEmpty() ) return false;
 
 		this.source       = this.historique.remove( this.historique.size() - 1 );
 		this.dernierPoint = null;
+		this.modifie      = true;
+		this.affichage    = null;
 		return true;
 	}
 
-	/* garde un état dans l'historique, en oubliant le plus ancien au-delà de NB_ANNULATIONS */
+	/* Appelée avant chaque modification. Au-delà de NB_ANNULATIONS, le plus ancien état est oublié. */
 	private void memoriser( Source etat )
 	{
+		this.modifie   = true;
+		this.affichage = null;
 		this.historique.add( etat );
 
-		if ( this.historique.size() > NB_ANNULATIONS )
-			this.historique.remove( 0 );
+		if ( this.historique.size() > NB_ANNULATIONS ) this.historique.remove( 0 );
 	}
 }

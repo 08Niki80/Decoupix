@@ -8,38 +8,43 @@ import java.awt.event.*;
 
 import appli.utils.Couleurs;
 import appli.utils.Icones;
+import appli.utils.Style;
 
 /**
- * Choix de l'outil (crayon, pot de peinture, gomme, main), bouton pour finir le trait, couleur, épaisseur du trait et zoom
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Outils, forme du tracé, couleur, épaisseur et zoom
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelOutils extends JPanel implements ActionListener
 {
 	/* ------------- */
 	/*  Constantes   */
 	/* ------------- */
-	private static final String[] TAILLES = { "1", "2", "4", "6", "8", "10", "12", "14", "16", "18", "20" };
+	private static final String[] FORMES_CRAYON = { "Libre", "Points", "Rectangle", "Cercle" };
+	private static final String[] FORMES_GOMME  = { "Libre", "Points" };
+	private static final String[] TAILLES       = { "1", "2", "4", "6", "8", "10", "12", "14", "16", "18", "20" };
 
 
 	/* ------------- */
 	/*  Attribut(s)  */
 	/* ------------- */
-	private FrameCalque   frameMere;
+	private FrameCalque       frameMere;
 
-	private JToggleButton btnCrayon;
-	private JToggleButton btnPot;
-	private JToggleButton btnGomme;
-	private JToggleButton btnMain;
-	private JButton       btnFinirTrait;
+	private JToggleButton     btnCrayon;
+	private JToggleButton     btnPot;
+	private JToggleButton     btnGomme;
+	private JToggleButton     btnMain;
 
-	private Color         couleur;
-	private JButton       btnCouleur;
+	private JComboBox<String> cbForme;
+	private ImageIcon[]       tabIconesFormes;
+	private JButton           btnFinirTrait;
 
+	private Color             couleur;
+	private JButton           btnCouleur;
 	private JComboBox<String> cbEpaisseur;
 
-	private JButton       btnZoomMoins;
-	private JButton       btnZoomPlus;
-	private JLabel        lblZoom;
+	private JButton           btnZoomMoins;
+	private JLabel            lblZoom;
+	private JButton           btnZoomPlus;
 
 
 	/* ----------------- */
@@ -47,31 +52,37 @@ public class PanelOutils extends JPanel implements ActionListener
 	/* ----------------- */
 	public PanelOutils( FrameCalque frameMere )
 	{
-		JPanel      panelCouleur, panelEpaisseur, panelZoom;
+		JPanel      panelOutils, panelForme, panelTrait, panelZoom;
 		ButtonGroup groupeOutils;
 
 		this.frameMere = frameMere;
 
-		this.setLayout( new GridLayout( 0, 1, 5, 5 ) );
-
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		this.btnCrayon = new JToggleButton( "Crayon"         , Icones.icone( "crayon.png" ), true );
-		this.btnPot    = new JToggleButton( "Pot de peinture", Icones.icone( "pot.png"    )       );
-		this.btnGomme  = new JToggleButton( "Gomme"          , Icones.icone( "gomme.png"  )       );
-		this.btnMain   = new JToggleButton( "Main"           , Icones.icone( "main.png"   )       );
+		panelOutils    = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
+		this.btnCrayon = new JToggleButton( "Crayon", Icones.icone( "crayon.png" ), true );
+		this.btnPot    = new JToggleButton( "Pot"   , Icones.icone( "pot.png"    )       );
+		this.btnGomme  = new JToggleButton( "Gomme" , Icones.icone( "gomme.png"  )       );
+		this.btnMain   = new JToggleButton( "Main"  , Icones.icone( "main.png"   )       );
 		groupeOutils   = new ButtonGroup();
+
+		panelForme           = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
+		this.tabIconesFormes = new ImageIcon[FORMES_CRAYON.length];
+		for ( int i = 0; i < FORMES_CRAYON.length; i++ )
+			this.tabIconesFormes[i] = Icones.icone( "forme_" + FORMES_CRAYON[i].toLowerCase() + ".png" );
+
+		this.cbForme = new JComboBox<String>( FORMES_CRAYON );
+		this.cbForme.setSelectedIndex( Forme.POINTS.ordinal() );
+		this.cbForme.setRenderer( new RenduForme( FORMES_CRAYON, this.tabIconesFormes ) );
 
 		this.btnFinirTrait = new JButton( "Finir le trait" );
 		this.btnFinirTrait.setEnabled( false );
 
-		panelCouleur    = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.couleur    = Color.BLACK;
-		this.btnCouleur = new JButton();
+		panelTrait       = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
+		this.couleur     = Color.BLACK;
+		this.btnCouleur  = new JButton();
 		this.afficherCouleur( this.couleur );
-
-		panelEpaisseur   = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
 		this.cbEpaisseur = new JComboBox<String>( TAILLES );
 		this.cbEpaisseur.setEditable( true );
 
@@ -89,52 +100,68 @@ public class PanelOutils extends JPanel implements ActionListener
 		groupeOutils.add( this.btnGomme  );
 		groupeOutils.add( this.btnMain   );
 
-		panelCouleur.add( new JLabel( "Couleur :" ) );
-		panelCouleur.add( this.btnCouleur );
+		panelOutils.add( this.btnCrayon );
+		panelOutils.add( this.btnPot    );
+		panelOutils.add( this.btnGomme  );
+		panelOutils.add( this.btnMain   );
 
-		panelEpaisseur.add( new JLabel( "Épaisseur :" ) );
-		panelEpaisseur.add( this.cbEpaisseur            );
+		panelForme.add( this.cbForme       );
+		panelForme.add( this.btnFinirTrait );
+
+		panelTrait.add( new JLabel( "Couleur"   ) );
+		panelTrait.add( this.btnCouleur           );
+		panelTrait.add( new JLabel( "Épaisseur" ) );
+		panelTrait.add( this.cbEpaisseur          );
 
 		panelZoom.add( this.btnZoomMoins );
 		panelZoom.add( this.lblZoom      );
 		panelZoom.add( this.btnZoomPlus  );
 
-		this.add( new JLabel( "Outils" ) );
-		this.add( this.btnCrayon         );
-		this.add( this.btnPot            );
-		this.add( this.btnGomme          );
-		this.add( this.btnMain           );
-		this.add( this.btnFinirTrait     );
-		this.add( panelCouleur           );
-		this.add( panelEpaisseur         );
-		this.add( panelZoom              );
+		this.setLayout( new GridLayout( 1, 1 ) );
+		this.add( Style.empiler( new JComponent[] { Style.section( "Outils", panelOutils ),
+		                                            Style.section( "Forme" , panelForme  ),
+		                                            Style.section( "Trait" , panelTrait  ),
+		                                            Style.section( "Zoom"  , panelZoom   ) } ) );
 
 
 		/* --------------------------- */
 		/*  Activation des composants  */
 		/* --------------------------- */
-		this.btnCrayon   .addActionListener( this );
-		this.btnPot      .addActionListener( this );
-		this.btnGomme    .addActionListener( this );
-		this.btnMain     .addActionListener( this );
+		this.btnCrayon    .addActionListener( this );
+		this.btnPot       .addActionListener( this );
+		this.btnGomme     .addActionListener( this );
+		this.btnMain      .addActionListener( this );
+		this.cbForme      .addActionListener( this );
 		this.btnFinirTrait.addActionListener( this );
-		this.btnCouleur  .addActionListener( this );
-		this.btnZoomMoins.addActionListener( this );
-		this.btnZoomPlus .addActionListener( this );
+		this.btnCouleur   .addActionListener( this );
+		this.btnZoomMoins .addActionListener( this );
+		this.btnZoomPlus  .addActionListener( this );
 	}
 
 
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	/* Couleur du crayon et du pot en RGB, sans la transparence. */
+	public Outil getOutil()
+	{
+		if ( this.btnPot  .isSelected() ) return Outil.POT;
+		if ( this.btnGomme.isSelected() ) return Outil.GOMME;
+		if ( this.btnMain .isSelected() ) return Outil.MAIN;
+		return Outil.CRAYON;
+	}
+
+	/* La liste a le même ordre que l'enum Forme. */
+	public Forme getForme()
+	{
+		if ( this.cbForme.getSelectedIndex() < 0 ) return Forme.POINTS;
+
+		return Forme.values()[ this.cbForme.getSelectedIndex() ];
+	}
+
+	/* RGB, sans la transparence. */
 	public int getCouleur() { return this.couleur.getRGB() & 0x00FFFFFF; }
 
-	/*
-	 * Épaisseur du trait du crayon et taille de la gomme, en pixels de l'image :
-	 * la valeur choisie dans la liste ou tapée à la main (lue dans l'éditeur, même sans appuyer sur Entrée).
-	 * Une saisie qui n'est pas un nombre donne 1, et on reste entre 1 et 50.
-	 */
+	/* Valeur choisie ou tapée (lue même sans Entrée), entre 1 et 50 ; 1 si ce n'est pas un nombre. */
 	public int getEpaisseur()
 	{
 		int epaisseur;
@@ -148,29 +175,12 @@ public class PanelOutils extends JPanel implements ActionListener
 		return Math.max( 1, Math.min( 50, epaisseur ) );
 	}
 
-	public Outil getOutil()
-	{
-		if ( this.btnPot  .isSelected() ) return Outil.POT;
-		if ( this.btnGomme.isSelected() ) return Outil.GOMME;
-		if ( this.btnMain .isSelected() ) return Outil.MAIN;
-		return Outil.CRAYON;
-	}
-
 
 	/* ----------------- */
 	/*  Modificateurs    */
 	/* ----------------- */
-	/* "Finir le trait" n'est cliquable que pendant un trait au crayon. */
-	public void setTraitEnCours( boolean enCours )
-	{
-		this.btnFinirTrait.setEnabled( enCours );
-	}
-
-	/* Niveau de zoom affiché entre les deux loupes. */
-	public void setZoom( int zoom )
-	{
-		this.lblZoom.setText( "x " + zoom );
-	}
+	public void setTraitEnCours( boolean enCours ) { this.btnFinirTrait.setEnabled( enCours ); }
+	public void setZoom        ( int zoom        ) { this.lblZoom.setText( "x " + zoom );       }
 
 
 	/* ----------------- */
@@ -180,18 +190,21 @@ public class PanelOutils extends JPanel implements ActionListener
 	{
 		Color choix;
 
-		if ( e.getSource() == this.btnCrayon || e.getSource() == this.btnPot || e.getSource() == this.btnGomme
-		  || e.getSource() == this.btnMain )
+		if ( e.getSource() == this.btnCrayon || e.getSource() == this.btnPot
+		  || e.getSource() == this.btnGomme  || e.getSource() == this.btnMain )
+			this.majFormes();
+
+		if ( e.getSource() == this.btnCrayon || e.getSource() == this.btnPot  || e.getSource() == this.btnGomme
+		  || e.getSource() == this.btnMain   || e.getSource() == this.cbForme )
 			this.frameMere.changerOutil( this.getOutil() );
 
-		if ( e.getSource() == this.btnFinirTrait ) this.frameMere.finirTrait();
-
-		if ( e.getSource() == this.btnZoomMoins ) this.frameMere.zoomArriere();
-		if ( e.getSource() == this.btnZoomPlus  ) this.frameMere.zoomAvant  ();
+		if ( e.getSource() == this.btnFinirTrait ) this.frameMere.finirTrait ();
+		if ( e.getSource() == this.btnZoomMoins  ) this.frameMere.zoomArriere();
+		if ( e.getSource() == this.btnZoomPlus   ) this.frameMere.zoomAvant  ();
 
 		if ( e.getSource() == this.btnCouleur )
 		{
-			choix = JColorChooser.showDialog( this.frameMere, "Couleur du crayon et du pot", this.couleur );
+			choix = JColorChooser.showDialog( this.frameMere, "Couleur du tracé", this.couleur );
 
 			if ( choix != null )
 			{
@@ -201,7 +214,22 @@ public class PanelOutils extends JPanel implements ActionListener
 		}
 	}
 
-	/* Le bouton prend la couleur choisie, avec son code écrit dessus (noir ou blanc pour rester lisible). */
+	/* La gomme n'a que Libre et Points ; le pot et la main n'ont pas de forme. */
+	private void majFormes()
+	{
+		String[] formes = FORMES_CRAYON;
+		int      index  = this.cbForme.getSelectedIndex();
+
+		if ( this.getOutil() == Outil.GOMME ) formes = FORMES_GOMME;
+
+		this.cbForme.removeAllItems();
+		for ( String forme : formes )
+			this.cbForme.addItem( forme );
+
+		this.cbForme.setSelectedIndex( Math.max( 0, Math.min( index, formes.length - 1 ) ) );
+		this.cbForme.setEnabled( this.getOutil() == Outil.CRAYON || this.getOutil() == Outil.GOMME );
+	}
+
 	private void afficherCouleur( Color couleur )
 	{
 		this.btnCouleur.setBackground( couleur );

@@ -5,70 +5,52 @@ import java.io.File;
 
 import appli.decoupage.ihm.FrameDecoupe;
 import appli.decoupage.model.Decoupeur;
-import appli.menu.ihm.FrameMenu;
 
+/**
+ * Contrôleur du mode Découpe : relie la fenêtre au Decoupeur (null tant qu'aucune image n'est ouverte)
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ */
 public class Controleur
 {
-    private FrameMenu frameMenu;
-    private FrameDecoupe frameDecoupe;
-    private Decoupeur decoupeur;
+	private appli.menu.Controleur ctrlMenu;
+	private FrameDecoupe          frameDecoupe;
+	private Decoupeur             decoupeur;
 
-    public Controleur(FrameMenu frameMenu)
-    {
-        this.frameMenu = frameMenu;
-    }
 
-    public void initDecouper()
-    {
-        this.frameMenu.dispose();
-        this.frameDecoupe = new FrameDecoupe(this);
-    }
+	public Controleur( appli.menu.Controleur ctrlMenu )
+	{
+		this.ctrlMenu     = ctrlMenu;
+		this.frameDecoupe = new FrameDecoupe( this );
+	}
 
-    /** Charge l'image : retourne faux si ce n'est pas une image lisible (l'image en cours est alors gardée). */
-    public boolean chargerImage(String nomFic)
-    {
-        Decoupeur nouveau = new Decoupeur(nomFic);
+	/* Menu Mode > Calque : la fenêtre se ferme et le mode Calque s'ouvre. */
+	public void changerMode()
+	{
+		this.frameDecoupe.dispose();
+		this.ctrlMenu.initCalquer();
+	}
 
-        if (nouveau.getImage() == null)
-            return false;
+	/* Faux si le fichier n'est pas une image (l'image en cours est gardée). */
+	public boolean chargerImage( String nomFic )
+	{
+		Decoupeur nouveau = new Decoupeur( nomFic );
 
-        this.decoupeur = nouveau;
-        return true;
-    }
+		if ( nouveau.getImage() == null ) return false;
 
-    /** Image actuellement manipulée (null si aucune image ou chargement raté). */
-    public BufferedImage getImage()
-    {
-        return this.decoupeur == null ? null : this.decoupeur.getImage();
-    }
+		this.decoupeur = nouveau;
+		return true;
+	}
 
-    /** Pipette : couleur RGB du pixel, null si hors de l'image. */
-    public Integer getCouleur(int x, int y)
-    {
-        return this.decoupeur == null ? null : this.decoupeur.getCouleur(x, y);
-    }
+	public BufferedImage getImage           ()             { return this.decoupeur == null ? null : this.decoupeur.getImage();            }
+	public BufferedImage getDerniereImagette()             { return this.decoupeur == null ? null : this.decoupeur.getDerniereImagette(); }
+	public Integer       getCouleur         ( int x, int y ) { return this.decoupeur == null ? null : this.decoupeur.getCouleur( x, y );  }
 
-    /** Pot de peinture : vrai si l'image a été modifiée. */
-    public boolean remplir(int x, int y, int couleur)
-    {
-        return this.decoupeur != null && this.decoupeur.remplir(x, y, couleur);
-    }
+	public boolean remplir( int x, int y, int couleur ) { return this.decoupeur != null && this.decoupeur.remplir( x, y, couleur ); }
+	public boolean annuler()                            { return this.decoupeur != null && this.decoupeur.annuler();                }
 
-    /** Annule le dernier coup de pot de peinture : vrai si quelque chose a été annulé. */
-    public boolean annuler()
-    {
-        return this.decoupeur != null && this.decoupeur.annuler();
-    }
-
-    public File selectionZone(int x1, int x2, int y1, int y2, int couleurFond, int largeur,
-                              int hauteur, String nomBase, int nbZeros, String dossierCible)
-    {
-        return this.decoupeur.Imagette(x1, x2, y1, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierCible);
-    }
-
-    /** Dernier sprite enregistré (null si aucun), pour l'aperçu. */
-    public BufferedImage getDerniereImagette()
-    {
-        return this.decoupeur == null ? null : this.decoupeur.getDerniereImagette();
-    }
+	public File decouper( int x1, int y1, int x2, int y2, int couleurFond, int largeur, int hauteur,
+	                      String nomBase, int nbZeros, String dossierSortie )
+	{
+		return this.decoupeur.decouper( x1, y1, x2, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierSortie );
+	}
 }

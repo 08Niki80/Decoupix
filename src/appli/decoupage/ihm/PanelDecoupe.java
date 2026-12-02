@@ -14,10 +14,9 @@ import appli.utils.Icones;
 import appli.utils.OutilMain;
 
 /**
- * Affiche l'image avec un zoom et applique l'outil choisi :
- * sélection de la zone à découper, pipette ou pot de peinture.
- * Les points sont en coordonnées de l'image : pixel = position de la souris / zoom.
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Image à découper, avec zoom, et sélection / pipette / pot à la souris.
+ * Coordonnées de l'image = position de la souris / zoom.
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDecoupe extends JPanel
 {
@@ -26,11 +25,9 @@ public class PanelDecoupe extends JPanel
 	/* ------------- */
 	private Controleur   ctrl;
 	private FrameDecoupe frameMere;
+	private OutilMain    outilMain;
 
 	private int   zoom;
-
-	private OutilMain outilMain;
-
 	private Point debut;
 	private Point fin;
 
@@ -63,10 +60,7 @@ public class PanelDecoupe extends JPanel
 	public Point getDebut() { return this.debut; }
 	public Point getFin  () { return this.fin;   }
 
-	/*
-	 * La taille du panel est celle de l'image zoomée :
-	 * c'est ce qui fait apparaître les barres de défilement du JScrollPane.
-	 */
+	/* Taille de l'image zoomée : c'est elle qui fait apparaître les barres de défilement. */
 	public Dimension getPreferredSize()
 	{
 		BufferedImage image = this.ctrl.getImage();
@@ -80,17 +74,12 @@ public class PanelDecoupe extends JPanel
 	/* ----------------- */
 	/*  Modificateurs    */
 	/* ----------------- */
-	/* La Main a besoin du JScrollPane créé par la fenêtre, pour en déplacer les barres. */
-	public void setOutilMain( OutilMain outilMain )
-	{
-		this.outilMain = outilMain;
-	}
+	public void setOutilMain( OutilMain outilMain ) { this.outilMain = outilMain; }
 
 
 	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
-	/* Une nouvelle image vient d'être ouverte : on repart sans sélection et sans zoom. */
 	public void nouvelleImage()
 	{
 		this.zoom = 1;
@@ -106,7 +95,6 @@ public class PanelDecoupe extends JPanel
 		this.repaint();
 	}
 
-	/* Curseur de l'outil : le viseur de la sélection clique en son centre, la pipette et le pot en bas à gauche. */
 	public void majCurseur( Outil outil )
 	{
 		switch ( outil )
@@ -118,30 +106,29 @@ public class PanelDecoupe extends JPanel
 		}
 	}
 
-	/* Le zoom double à chaque clic, jusqu'à 16 fois la taille réelle. */
+	/* Zoom de x 1 à x 16. */
 	public void zoomAvant()
 	{
 		if ( this.zoom < 16 ) this.zoom = this.zoom * 2;
 
-		this.frameMere.afficherZoom( this.zoom );
-		this.revalidate();
-		this.repaint();
+		this.majZoom();
 	}
 
-	/* Le zoom est divisé par deux à chaque clic, sans descendre sous la taille réelle. */
 	public void zoomArriere()
 	{
 		if ( this.zoom > 1 ) this.zoom = this.zoom / 2;
 
+		this.majZoom();
+	}
+
+	private void majZoom()
+	{
 		this.frameMere.afficherZoom( this.zoom );
 		this.revalidate();
 		this.repaint();
 	}
 
-	/*
-	 * Dessine l'image agrandie du zoom, puis le rectangle de sélection en rouge.
-	 * L'image est relue dans le contrôleur à chaque fois : elle change avec le pot et l'annulation.
-	 */
+	/* L'image est relue à chaque fois : elle change avec le pot et l'annulation. */
 	public void paintComponent( Graphics g )
 	{
 		BufferedImage image = this.ctrl.getImage();
@@ -165,12 +152,6 @@ public class PanelDecoupe extends JPanel
 		}
 	}
 
-	/*
-	 * Clic sur le pixel (x, y) de l'image : on applique l'outil choisi.
-	 * Pipette : la couleur du pixel devient la couleur du fond.
-	 * Pot     : la zone autour du pixel est remplie (Ctrl+Z pour annuler).
-	 * Sélection : on commence un nouveau rectangle.
-	 */
 	private void appuyer( int x, int y )
 	{
 		Integer couleur;
@@ -197,7 +178,6 @@ public class PanelDecoupe extends JPanel
 		}
 	}
 
-	/* Glisser avec la sélection : le coin opposé du rectangle suit la souris, et on indique l'étape suivante. */
 	private void glisser( int x, int y )
 	{
 		if ( this.debut == null || this.frameMere.getOutil() != Outil.SELECTION ) return;
@@ -213,10 +193,6 @@ public class PanelDecoupe extends JPanel
 	/* ----------------- */
 	/*  Classe interne   */
 	/* ----------------- */
-	/*
-	 * Gestion de la souris : avec la Main, on déplace l'image (classe commune OutilMain) ;
-	 * sinon on convertit la position de la souris en pixel de l'image.
-	 */
 	private class GereSouris extends MouseAdapter
 	{
 		public void mousePressed( MouseEvent e )

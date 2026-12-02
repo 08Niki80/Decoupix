@@ -2,96 +2,93 @@ package appli.menu.ihm;
 
 import javax.swing.*;
 
-import appli.menu.Controleur;
-
 import java.awt.BorderLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.*;
 
+import appli.menu.Controleur;
+import appli.utils.Icones;
+import appli.utils.Style;
+
 /**
- * Panel de la frame de lancement de l'application
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Accueil : le nom de l'application et les deux boutons de mode
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class PanelMenu extends JPanel implements ActionListener 
+public class PanelMenu extends JPanel implements ActionListener
 {
 	/* ------------- */
 	/*  Attribut(s)  */
 	/* ------------- */
-	private Controleur     ctrl     ;
-	private FrameMenu frameMere;
+	private Controleur ctrl;
 
-	private JLabel lblLancement;
-
-	private JButton btnDecouper; 
-	private JButton btnCalquer;
+	private JButton    btnDecouper;
+	private JButton    btnCalquer;
 
 
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-
-	/**
-	 * Constructeur du panel permettant de choisir entre 2 boutons 
-	 * @param ctrl
-	 * @param frameMere
-	 */
-	public PanelMenu(Controleur ctrl, FrameMenu frameMere)
+	public PanelMenu( Controleur ctrl )
 	{
-		JPanel panelSud, panelCentre;
+		JPanel panelTitre, panelBoutons, panelContenu;
+		JLabel lblNom, lblConsigne;
 
-		this.ctrl      = ctrl;
-		this.frameMere = frameMere;
+		this.ctrl = ctrl;
 
 		this.setLayout( new BorderLayout() );
 
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		panelSud    = new JPanel ()       ;
-		this.btnDecouper = new JButton( "Decouper" );
-		this.btnCalquer = new JButton( "Calquer" );
+		panelTitre  = new JPanel( new GridLayout( 2, 1 ) );
+		lblNom      = new JLabel( "Découpix", JLabel.CENTER );
+		lblConsigne = new JLabel( "Choisissez un mode", JLabel.CENTER );
 
-		panelCentre        = new JPanel();
-		this.lblLancement  = new JLabel();
+		lblNom.setFont      ( new Font( "SansSerif", Font.BOLD, 32 ) );
+		lblNom.setForeground( Style.COULEUR_TITRE );
 
-		this.lblLancement.setText( "Veuillez choisir un mode pour l'application" );
-		this.lblLancement.setFont( new Font( "Segoe UI", Font.BOLD, 15 )         );
+		panelBoutons     = new JPanel( new GridLayout( 1, 2, Style.ESPACE * 2, Style.ESPACE ) );
+		this.btnDecouper = new JButton( "Découper", Icones.icone( "selection.png" ) );
+		this.btnCalquer  = new JButton( "Calquer" , Icones.icone( "crayon.png"    ) );
+
+		this.btnDecouper.setVerticalTextPosition  ( JButton.BOTTOM );
+		this.btnDecouper.setHorizontalTextPosition( JButton.CENTER );
+		this.btnCalquer .setVerticalTextPosition  ( JButton.BOTTOM );
+		this.btnCalquer .setHorizontalTextPosition( JButton.CENTER );
+
+		panelContenu = new JPanel( new BorderLayout( 0, Style.ESPACE * 2 ) );
 
 
 		/* ------------------------------- */
 		/*  Positionnement des composants  */
 		/* ------------------------------- */
-		panelSud.add( this.btnDecouper );
-		panelSud.add( this.btnCalquer );
+		panelTitre.add( lblNom      );
+		panelTitre.add( lblConsigne );
 
-		panelCentre.add( this.lblLancement );
+		panelBoutons.add( this.btnDecouper );
+		panelBoutons.add( this.btnCalquer  );
 
-		this.add( panelSud   , BorderLayout.SOUTH );
-		this.add( panelCentre, BorderLayout.CENTER );
+		panelContenu.add( panelTitre  , BorderLayout.NORTH  );
+		panelContenu.add( panelBoutons, BorderLayout.CENTER );
+
+		this.add( Style.marges( Style.marges( panelContenu ) ), BorderLayout.CENTER );
 
 
 		/* --------------------------- */
 		/*  Activation des composants  */
 		/* --------------------------- */
 		this.btnDecouper.addActionListener( this );
-		this.btnCalquer.addActionListener( this );
+		this.btnCalquer .addActionListener( this );
 	}
 
 
 	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
-
-	/**
-	 * permet de gérer les événements interactifs de l'application
-	 * @param e l'événement à traiter
-	 */
-	public void actionPerformed(ActionEvent e)
+	public void actionPerformed( ActionEvent e )
 	{
-		if ( e.getSource() == this.btnDecouper )
-			this.ctrl.initDecouper();
-
-		if ( e.getSource() == this.btnCalquer )
-			this.ctrl.initCalquer();
+		if ( e.getSource() == this.btnDecouper ) this.ctrl.initDecouper();
+		if ( e.getSource() == this.btnCalquer  ) this.ctrl.initCalquer ();
 	}
 }

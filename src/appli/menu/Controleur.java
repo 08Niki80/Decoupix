@@ -3,22 +3,29 @@ package appli.menu;
 import appli.menu.ihm.FrameMenu;
 
 /**
- * Contrôleur du menu de lancement : lance le mode Découper ou le mode Calquer
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Contrôleur de l'accueil : ouvre le mode Découpage ou le mode Calque, au lancement ou depuis le menu "Mode"
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class Controleur {
+public class Controleur
+{
+	private FrameMenu frameMenu;
 
-    private FrameMenu frameMenu ;
 
-    public Controleur (){
-        this.frameMenu = new FrameMenu(this);
-    }
+	public Controleur()
+	{
+		this.frameMenu = new FrameMenu( this );
+	}
 
-    public void initDecouper(){
-        new appli.decoupage.Controleur(this.frameMenu).initDecouper();
-    }
+	/* Ferme l'accueil s'il est encore ouvert, puis ouvre le mode. */
+	public void initDecouper()
+	{
+		this.frameMenu.dispose();
+		new appli.decoupage.Controleur( this );
+	}
 
-    public void initCalquer(){
-        new appli.calque.Controleur(this.frameMenu).initCalquer();
-    }
+	public void initCalquer()
+	{
+		this.frameMenu.dispose();
+		new appli.calque.Controleur( this );
+	}
 }
