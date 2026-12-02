@@ -39,24 +39,20 @@ public class Calque
 	public Source  getSource   () { return this.source;  }
 	public boolean isVisible   () { return this.visible; }
 
-	/* Modifié depuis le dernier enregistrement. */
 	public boolean isModifie   () { return this.modifie; }
 
-	/* Dernier point du tracé point par point (null si aucun tracé en cours). */
 	public Point getDernierPoint() { return this.dernierPoint; }
 
 	public int     getOpacite  () { return this.opacite; }
 
 	public void setVisible( boolean visible ) { this.visible = visible; }
 
-	/* De 0 (invisible) à 100 (opaque) ; seulement pour l'affichage, le .calc garde le dessin intact. */
 	public void setOpacite( int opacite )
 	{
 		this.opacite   = opacite;
 		this.affichage = null;
 	}
 
-	/* Dessin avec son opacité, recalculé seulement après un changement du dessin ou de l'opacité. */
 	public Source getAffichage()
 	{
 		if ( this.opacite == 100 ) return this.source;
@@ -68,7 +64,6 @@ public class Calque
 	public void setModifie( boolean modifie ) { this.modifie = modifie; }
 
 
-	/* Tracé point par point : relie le point au précédent. */
 	public void ajouterPoint( int x, int y, int couleurARGB, int epaisseur )
 	{
 		this.memoriser( this.source.copier() );
@@ -84,7 +79,6 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* Début d'un tracé libre : tout le tracé s'annule d'un seul Ctrl+Z. */
 	public void commencerTraitLibre( int x, int y, int couleurARGB, int epaisseur )
 	{
 		this.memoriser( this.source.copier() );
@@ -117,7 +111,6 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* Gomme point par point : efface un carré autour du point. */
 	public void gommer( int x, int y, int epaisseur )
 	{
 		this.memoriser( this.source.copier() );
@@ -125,7 +118,6 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* Vrai si au moins un pixel a changé. */
 	public boolean remplir( int x, int y, int couleur )
 	{
 		Source avant = this.source.copier();
@@ -137,7 +129,6 @@ public class Calque
 		return true;
 	}
 
-	/* Ajoute la copie par-dessus le dessin existant. */
 	public void coller( Source copie )
 	{
 		this.memoriser( this.source.copier() );
@@ -145,7 +136,6 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* Remplace le dessin (fichier .calc) ; ce qui dépasse du calque est ignoré. */
 	public void charger( Source dessin )
 	{
 		this.memoriser( this.source );
@@ -161,7 +151,6 @@ public class Calque
 		this.dernierPoint = null;
 	}
 
-	/* Faux s'il n'y a rien à annuler. */
 	public boolean annuler()
 	{
 		if ( this.historique.isEmpty() ) return false;
@@ -173,7 +162,6 @@ public class Calque
 		return true;
 	}
 
-	/* Appelée avant chaque modification. Au-delà de NB_ANNULATIONS, le plus ancien état est oublié. */
 	private void memoriser( Source etat )
 	{
 		this.modifie   = true;
