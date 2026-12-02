@@ -1,2 +1,7 @@
 *.class
+*.png
+*.jpg
+*.gif
+*.ico
+*.calc
 !icones/*.png
