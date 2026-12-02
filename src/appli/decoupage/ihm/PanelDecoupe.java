@@ -9,7 +9,7 @@ import java.awt.Point;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 
-import appli.decoupage.Controleur;
+import appli.decoupage.ControleurDecoupe;
 import appli.utils.Icones;
 import appli.utils.OutilMain;
 
@@ -23,9 +23,9 @@ public class PanelDecoupe extends JPanel
 	/* ------------- */
 	/*  Attributs  */
 	/* ------------- */
-	private Controleur   ctrl;
-	private FrameDecoupe frameMere;
-	private OutilMain    outilMain;
+	private ControleurDecoupe ctrl;
+	private FrameDecoupe      frameMere;
+	private OutilMain         outilMain;
 
 	private int   zoom;
 	private Point debut;
@@ -35,7 +35,7 @@ public class PanelDecoupe extends JPanel
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public PanelDecoupe( Controleur ctrl, FrameDecoupe frameMere )
+	public PanelDecoupe( ControleurDecoupe ctrl, FrameDecoupe frameMere )
 	{
 		GereSouris gereSouris;
 

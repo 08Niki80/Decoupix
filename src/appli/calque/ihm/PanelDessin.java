@@ -8,7 +8,7 @@ import java.awt.Graphics;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 
-import appli.calque.Controleur;
+import appli.calque.ControleurCalque;
 import appli.utils.Icones;
 import appli.utils.OutilMain;
 import appli.utils.Point;
@@ -23,9 +23,9 @@ public class PanelDessin extends JPanel
 	/* ------------- */
 	/*  Attributs    */
 	/* ------------- */
-	private Controleur  ctrl;
-	private FrameCalque frameMere;
-	private OutilMain   outilMain;
+	private ControleurCalque ctrl;
+	private FrameCalque      frameMere;
+	private OutilMain        outilMain;
 
 	private int     zoom;
 	private int     xSouris;
@@ -38,7 +38,7 @@ public class PanelDessin extends JPanel
 	/* ----------------- */
 	/*  Constructeur     */
 	/* ----------------- */
-	public PanelDessin( Controleur ctrl, FrameCalque frameMere )
+	public PanelDessin( ControleurCalque ctrl, FrameCalque frameMere )
 	{
 		GereSouris gereSouris;
 

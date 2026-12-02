@@ -13,6 +13,6 @@ public class Main
 	{
 		UIManager.put( "swing.boldMetal", Boolean.FALSE );
 
-		new appli.menu.Controleur();
+		new appli.menu.ControleurMenu();
 	}
 }

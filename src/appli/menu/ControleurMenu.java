@@ -6,12 +6,12 @@ import appli.menu.ihm.FrameMenu;
  * Contrôleur de l'accueil : ouvre le mode Découpage ou le mode Calque, au lancement ou depuis le menu "Mode"
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class Controleur
+public class ControleurMenu
 {
 	private FrameMenu frameMenu;
 
 
-	public Controleur()
+	public ControleurMenu()
 	{
 		this.frameMenu = new FrameMenu( this );
 	}
@@ -20,12 +20,12 @@ public class Controleur
 	public void initDecouper()
 	{
 		this.frameMenu.dispose();
-		new appli.decoupage.Controleur( this );
+		new appli.decoupage.ControleurDecoupe( this );
 	}
 
 	public void initCalquer()
 	{
 		this.frameMenu.dispose();
-		new appli.calque.Controleur( this );
+		new appli.calque.ControleurCalque( this );
 	}
 }

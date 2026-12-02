@@ -12,14 +12,14 @@ import appli.utils.Source;
  * Tant qu'aucune image n'est ouverte, calqueur vaut null et les méthodes ne font rien.
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class Controleur
+public class ControleurCalque
 {
-	private appli.menu.Controleur ctrlMenu;
+	private appli.menu.ControleurMenu ctrlMenu;
 	private FrameCalque           frameCalque;
 	private Calqueur              calqueur;
 
 
-	public Controleur( appli.menu.Controleur ctrlMenu )
+	public ControleurCalque( appli.menu.ControleurMenu ctrlMenu )
 	{
 		this.ctrlMenu    = ctrlMenu;
 		this.frameCalque = new FrameCalque( this );

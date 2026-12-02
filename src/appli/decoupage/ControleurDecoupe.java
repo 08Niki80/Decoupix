@@ -10,14 +10,14 @@ import appli.decoupage.model.Decoupeur;
  * Contrôleur du mode Découpe : relie la fenêtre au Decoupeur (null tant qu'aucune image n'est ouverte)
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
-public class Controleur
+public class ControleurDecoupe
 {
-	private appli.menu.Controleur ctrlMenu;
+	private appli.menu.ControleurMenu ctrlMenu;
 	private FrameDecoupe          frameDecoupe;
 	private Decoupeur             decoupeur;
 
 
-	public Controleur( appli.menu.Controleur ctrlMenu )
+	public ControleurDecoupe( appli.menu.ControleurMenu ctrlMenu )
 	{
 		this.ctrlMenu     = ctrlMenu;
 		this.frameDecoupe = new FrameDecoupe( this );

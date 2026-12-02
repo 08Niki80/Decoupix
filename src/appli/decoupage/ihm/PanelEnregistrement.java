@@ -9,7 +9,7 @@ import java.awt.Point;
 import java.awt.event.*;
 import java.io.File;
 
-import appli.decoupage.Controleur;
+import appli.decoupage.ControleurDecoupe;
 import appli.utils.Dialogues;
 import appli.utils.Style;
 
@@ -22,8 +22,8 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	/* ------------- */
 	/*  Attributs  */
 	/* ------------- */
-	private Controleur   ctrl;
-	private FrameDecoupe frameMere;
+	private ControleurDecoupe ctrl;
+	private FrameDecoupe      frameMere;
 
 	private JTextField   txtNomFic;
 	private JTextField   txtNumerotation;
@@ -37,7 +37,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public PanelEnregistrement( Controleur ctrl, FrameDecoupe frameMere )
+	public PanelEnregistrement( ControleurDecoupe ctrl, FrameDecoupe frameMere )
 	{
 		JPanel panelChamps, panelEnregistrement, panelCentreApercu;
 

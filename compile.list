@@ -1,4 +1,4 @@
-src/appli/calque/Controleur.java
+src/appli/calque/ControleurCalque.java
 
 src/appli/calque/ihm/Forme.java
 src/appli/calque/ihm/FrameCalque.java
@@ -15,7 +15,7 @@ src/appli/calque/model/Calqueur.java
 
 
 
-src/appli/decoupage/Controleur.java
+src/appli/decoupage/ControleurDecoupe.java
 
 src/appli/decoupage/ihm/FrameDecoupe.java
 src/appli/decoupage/ihm/Outil.java
@@ -29,7 +29,7 @@ src/appli/decoupage/model/Decoupeur.java
 
 
 
-src/appli/menu/Controleur.java
+src/appli/menu/ControleurMenu.java
 
 src/appli/menu/ihm/FrameMenu.java
 src/appli/menu/ihm/MenuBarre.java

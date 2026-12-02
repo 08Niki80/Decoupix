@@ -6,7 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.event.*;
 import java.io.File;
 
-import appli.calque.Controleur;
+import appli.calque.ControleurCalque;
 import appli.utils.Dialogues;
 import appli.utils.OutilMain;
 import appli.utils.Style;
@@ -20,19 +20,19 @@ public class FrameCalque extends JFrame
 	/* ------------- */
 	/*  Attributs    */
 	/* ------------- */
-	private Controleur   ctrl;
-	private PanelDessin  panelDessin;
-	private PanelOutils  panelOutils;
-	private PanelCalques panelCalques;
-	private JLabel       lblMessage;
+	private ControleurCalque ctrl;
+	private PanelDessin      panelDessin;
+	private PanelOutils      panelOutils;
+	private PanelCalques     panelCalques;
+	private JLabel           lblMessage;
 
-	private String       nomImage;
+	private String           nomImage;
 
 
 	/* ----------------- */
 	/*  Constructeur     */
 	/* ----------------- */
-	public FrameCalque( Controleur ctrl )
+	public FrameCalque( ControleurCalque ctrl )
 	{
 		JScrollPane scrollImage;
 

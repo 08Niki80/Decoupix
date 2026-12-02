@@ -2,7 +2,7 @@ package appli.menu.ihm;
 
 import javax.swing.*;
 
-import appli.menu.Controleur;
+import appli.menu.ControleurMenu;
 
 /**
  * Fenêtre d'accueil de Découpix : choix du mode Découpage ou Calque
@@ -13,14 +13,14 @@ public class FrameMenu extends JFrame
 	/* ------------- */
 	/*  Attributs    */
 	/* ------------- */
-	private Controleur ctrl;
+	private ControleurMenu ctrl;
 	private PanelMenu  panelMenu;
 
 
 	/* ----------------- */
 	/*  Constructeur  */
 	/* ----------------- */
-	public FrameMenu( Controleur ctrl )
+	public FrameMenu( ControleurMenu ctrl )
 	{
 		this.ctrl = ctrl;
 

@@ -6,7 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.Point;
 import java.io.File;
 
-import appli.decoupage.Controleur;
+import appli.decoupage.ControleurDecoupe;
 import appli.menu.ihm.MenuBarre;
 import appli.utils.Dialogues;
 import appli.utils.OutilMain;
@@ -21,7 +21,7 @@ public class FrameDecoupe extends JFrame
 	/* ------------- */
 	/*  Attributs  */
 	/* ------------- */
-	private Controleur          ctrl;
+	private ControleurDecoupe   ctrl;
 	private PanelDecoupe        panelDecoupe;
 	private PanelOutils         panelOutils;
 	private PanelEnregistrement panelEnregistrement;
@@ -31,7 +31,7 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public FrameDecoupe( Controleur ctrl )
+	public FrameDecoupe( ControleurDecoupe ctrl )
 	{
 		JScrollPane scrollImage;
 

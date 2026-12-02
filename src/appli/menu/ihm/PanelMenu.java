@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.*;
 
-import appli.menu.Controleur;
+import appli.menu.ControleurMenu;
 import appli.utils.Icones;
 import appli.utils.Style;
 
@@ -20,7 +20,7 @@ public class PanelMenu extends JPanel implements ActionListener
 	/* ------------- */
 	/*  Attributs    */
 	/* ------------- */
-	private Controleur ctrl;
+	private ControleurMenu ctrl;
 
 	private JButton    btnDecouper;
 	private JButton    btnCalquer;
@@ -29,7 +29,7 @@ public class PanelMenu extends JPanel implements ActionListener
 	/* ----------------- */
 	/*  Constructeur     */
 	/* ----------------- */
-	public PanelMenu( Controleur ctrl )
+	public PanelMenu( ControleurMenu ctrl )
 	{
 		JPanel panelTitre, panelBoutons, panelContenu;
 		JLabel lblNom, lblConsigne;
