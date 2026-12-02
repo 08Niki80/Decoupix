@@ -6,20 +6,22 @@ import java.awt.BorderLayout;
 import java.awt.Point;
 import java.io.File;
 
-import appli.decoupage.Controleur;
+import appli.decoupage.ControleurDecoupe;
 import appli.menu.ihm.MenuBarre;
+import appli.utils.Dialogues;
+import appli.utils.OutilMain;
+import appli.utils.Style;
 
 /**
- * Frame du mode Découpe : l'image au centre, les outils et l'enregistrement à droite,
- * et une ligne de message en bas
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Fenêtre du mode Découpe : image au centre, outils et enregistrement à droite, message en bas
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class FrameDecoupe extends JFrame
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
-	private Controleur          ctrl;
+	private ControleurDecoupe   ctrl;
 	private PanelDecoupe        panelDecoupe;
 	private PanelOutils         panelOutils;
 	private PanelEnregistrement panelEnregistrement;
@@ -29,13 +31,13 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public FrameDecoupe( Controleur ctrl )
+	public FrameDecoupe( ControleurDecoupe ctrl )
 	{
-		JPanel panelDroite;
+		JScrollPane scrollImage;
 
 		this.ctrl = ctrl;
 
-		this.setTitle ( "Decoupix - Découpe" );
+		this.setTitle ( "Découpix - Découpage" );
 		this.setSize  ( 1280, 800 );
 		this.setLayout( new BorderLayout() );
 
@@ -46,8 +48,9 @@ public class FrameDecoupe extends JFrame
 		this.panelOutils         = new PanelOutils        ( this );
 		this.panelEnregistrement = new PanelEnregistrement( this.ctrl, this );
 		this.lblMessage          = new JLabel( "Ouvrez une image : menu Fichier > Ouvrir (Ctrl+O)" );
+		scrollImage              = new JScrollPane( this.panelDecoupe );
 
-		panelDroite = new JPanel( new BorderLayout() );
+		this.panelDecoupe.setOutilMain( new OutilMain( scrollImage ) );
 
 
 		/* ------------------------------- */
@@ -55,12 +58,9 @@ public class FrameDecoupe extends JFrame
 		/* ------------------------------- */
 		this.setJMenuBar( new MenuBarre( this ) );
 
-		panelDroite.add( this.panelOutils        , BorderLayout.NORTH );
-		panelDroite.add( this.panelEnregistrement, BorderLayout.SOUTH );
-
-		this.add( new JScrollPane( this.panelDecoupe ), BorderLayout.CENTER );
-		this.add( panelDroite                         , BorderLayout.EAST   );
-		this.add( this.lblMessage                     , BorderLayout.SOUTH  );
+		this.add( scrollImage, BorderLayout.CENTER );
+		this.add( Style.panneauLateral( new JComponent[] { this.panelOutils, this.panelEnregistrement } ), BorderLayout.EAST );
+		this.add( Style.barreMessage( this.lblMessage ), BorderLayout.SOUTH );
 
 
 		/* --------------------------- */
@@ -85,59 +85,47 @@ public class FrameDecoupe extends JFrame
 	/* ----------------- */
 	/*  Autres méthodes  */
 	/* ----------------- */
+	public void afficherMessage( String message ) { this.lblMessage.setText( message ); }
+	public void afficherZoom   ( int zoom       ) { this.panelOutils.setZoom( zoom );   }
+
+	public void majCurseur          ( Outil outil ) { this.panelDecoupe.majCurseur( outil );   }
+	public void zoomAvant           ()              { this.panelDecoupe.zoomAvant();           }
+	public void zoomArriere         ()              { this.panelDecoupe.zoomArriere();         }
+	public void effacerSelection    ()              { this.panelDecoupe.effacerSelection();    }
+	public void enregistrerSelection()              { this.panelEnregistrement.enregistrer();  }
+	public void changerMode         ()              { this.ctrl.changerMode();                 }
+
 	public void setCouleurFond( int rgb )
 	{
 		this.panelOutils.setCouleurFond( rgb );
-		this.afficherMessage( String.format( "Couleur du fond : #%06X", rgb & 0xFFFFFF ) );
+		this.afficherMessage( String.format( "Couleur du fond : #%06X.", rgb & 0xFFFFFF )
+		                    + " Étape 2 : tracez un rectangle autour d'une imagette avec la Sélection." );
 	}
 
-	public void majCurseur      ( Outil outil ) { this.panelDecoupe.majCurseur( outil ); }
-	public void zoomAvant       ()              { this.panelDecoupe.zoomAvant  ();       }
-	public void zoomArriere     ()              { this.panelDecoupe.zoomArriere();       }
-	public void effacerSelection()              { this.panelDecoupe.effacerSelection();  }
-
-	public void enregistrerSelection()
-	{
-		this.panelEnregistrement.enregistrer();
-	}
-
-	public void afficherMessage( String message )
-	{
-		this.lblMessage.setText( message );
-	}
-
-	/* Ouvre le sélecteur de fichier (menu Fichier > Ouvrir) puis l'image choisie. */
 	public void choisirImage()
 	{
-		JFileChooser choix = new JFileChooser( System.getProperty( "user.dir" ) );
+		File fichier = Dialogues.choisirImage( this );
 
-		if ( choix.showOpenDialog( this ) == JFileChooser.APPROVE_OPTION )
-			this.ouvrirImage( choix.getSelectedFile() );
+		if ( fichier != null ) this.ouvrirImage( fichier );
 	}
 
-	/*
-	 * Charge l'image. La couleur du fond est d'abord celle du pixel en haut à gauche,
-	 * et le nom des fichiers enregistrés est celui de l'image sans son extension.
-	 */
+	/* Le fond est d'abord la couleur du pixel en haut à gauche, les fichiers prennent le nom de l'image. */
 	private void ouvrirImage( File fichier )
 	{
-		String nom = fichier.getName();
-
 		if ( !this.ctrl.chargerImage( fichier.getAbsolutePath() ) )
 		{
-			JOptionPane.showMessageDialog( this, "Impossible d'ouvrir l'image : " + nom, "Erreur", JOptionPane.ERROR_MESSAGE );
+			Dialogues.erreur( this, "Impossible d'ouvrir l'image : " + fichier.getName() );
 			return;
 		}
 
-		if ( nom.lastIndexOf( '.' ) > 0 ) nom = nom.substring( 0, nom.lastIndexOf( '.' ) );
-
 		this.panelDecoupe       .nouvelleImage();
-		this.panelEnregistrement.setNomFichier( nom );
+		this.panelEnregistrement.setNomFichier ( Dialogues.nomSansExtension( fichier ) );
 		this.panelOutils        .setCouleurFond( this.ctrl.getCouleur( 0, 0 ) );
-		this.afficherMessage( "Image ouverte : " + fichier.getName() );
+		this.afficherMessage( "Image ouverte : " + fichier.getName() + ". Étape 1 : vérifiez la couleur du fond"
+		                    + " (sinon cliquez sur le fond avec la Pipette), puis tracez une sélection." );
 	}
 
-	/* Annule le dernier coup de pot de peinture (menu Édition > Annuler). */
+	/* Annule le dernier coup de pot. */
 	public void annuler()
 	{
 		if ( this.ctrl.annuler() )

@@ -6,28 +6,33 @@ import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.*;
 
+import appli.utils.Couleurs;
+import appli.utils.Icones;
+import appli.utils.Style;
+
 /**
- * Choix de l'outil (sélection, pipette, pot de peinture), couleurs du pot et du fond, et zoom
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Outils, couleurs du pot et du fond, et zoom
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelOutils extends JPanel implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
 	private FrameDecoupe  frameMere;
 
 	private JToggleButton btnSelection;
 	private JToggleButton btnPipette;
 	private JToggleButton btnPot;
+	private JToggleButton btnMain;
 
 	private Color         couleurPot;
 	private JButton       btnCouleurPot;
-
 	private int           couleurFond;
 	private JLabel        lblCouleurFond;
 
 	private JButton       btnZoomMoins;
+	private JLabel        lblZoom;
 	private JButton       btnZoomPlus;
 
 
@@ -36,33 +41,32 @@ public class PanelOutils extends JPanel implements ActionListener
 	/* ----------------- */
 	public PanelOutils( FrameDecoupe frameMere )
 	{
-		JPanel      panelPot, panelFond, panelZoom;
+		JPanel      panelOutils, panelCouleurs, panelZoom;
 		ButtonGroup groupeOutils;
 
 		this.frameMere = frameMere;
 
-		this.setLayout( new GridLayout( 0, 1, 5, 5 ) );
-
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		this.btnSelection = new JToggleButton( "Sélection"      , Icones.icone( Outil.SELECTION ), true );
-		this.btnPipette   = new JToggleButton( "Pipette"        , Icones.icone( Outil.PIPETTE   )       );
-		this.btnPot       = new JToggleButton( "Pot de peinture", Icones.icone( Outil.POT       )       );
+		panelOutils       = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
+		this.btnSelection = new JToggleButton( "Sélection", Icones.icone( "selection.png" ), true );
+		this.btnPipette   = new JToggleButton( "Pipette"  , Icones.icone( "pipette.png"   )       );
+		this.btnPot       = new JToggleButton( "Pot"      , Icones.icone( "pot.png"       )       );
+		this.btnMain      = new JToggleButton( "Main"     , Icones.icone( "main.png"      )       );
 		groupeOutils      = new ButtonGroup();
 
-		panelPot           = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.couleurPot    = Color.WHITE;
-		this.btnCouleurPot = new JButton();
-		this.btnCouleurPot.setBackground( this.couleurPot );
-
-		panelFond           = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.lblCouleurFond = new JLabel();
+		panelCouleurs       = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
+		this.couleurPot     = Color.WHITE;
+		this.btnCouleurPot  = new JButton();
+		this.lblCouleurFond = new JLabel( "", JLabel.CENTER );
 		this.lblCouleurFond.setOpaque( true );
+		this.afficherCouleurPot();
 
-		panelZoom         = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.btnZoomMoins = new JButton( "Zoom -" );
-		this.btnZoomPlus  = new JButton( "Zoom +" );
+		panelZoom         = new JPanel( new GridLayout( 1, 3, 5, 5 ) );
+		this.btnZoomMoins = new JButton( Icones.icone( "loupe_moins.png" ) );
+		this.lblZoom      = new JLabel ( "x 1", JLabel.CENTER );
+		this.btnZoomPlus  = new JButton( Icones.icone( "loupe_plus.png"  ) );
 
 
 		/* ------------------------------- */
@@ -71,23 +75,26 @@ public class PanelOutils extends JPanel implements ActionListener
 		groupeOutils.add( this.btnSelection );
 		groupeOutils.add( this.btnPipette   );
 		groupeOutils.add( this.btnPot       );
+		groupeOutils.add( this.btnMain      );
 
-		panelPot.add( new JLabel( "Couleur du pot :" ) );
-		panelPot.add( this.btnCouleurPot );
+		panelOutils.add( this.btnSelection );
+		panelOutils.add( this.btnPipette   );
+		panelOutils.add( this.btnPot       );
+		panelOutils.add( this.btnMain      );
 
-		panelFond.add( new JLabel( "Couleur du fond :" ) );
-		panelFond.add( this.lblCouleurFond );
+		panelCouleurs.add( new JLabel( "Pot" ) );
+		panelCouleurs.add( this.btnCouleurPot   );
+		panelCouleurs.add( new JLabel( "Fond (pipette)" ) );
+		panelCouleurs.add( this.lblCouleurFond  );
 
 		panelZoom.add( this.btnZoomMoins );
+		panelZoom.add( this.lblZoom      );
 		panelZoom.add( this.btnZoomPlus  );
 
-		this.add( new JLabel( "Outils" ) );
-		this.add( this.btnSelection      );
-		this.add( this.btnPipette        );
-		this.add( this.btnPot            );
-		this.add( panelPot               );
-		this.add( panelFond              );
-		this.add( panelZoom              );
+		this.setLayout( new GridLayout( 1, 1 ) );
+		this.add( Style.empiler( new JComponent[] { Style.section( "Outils"  , panelOutils   ),
+		                                            Style.section( "Couleurs", panelCouleurs ),
+		                                            Style.section( "Zoom"    , panelZoom     ) } ) );
 
 
 		/* --------------------------- */
@@ -96,6 +103,7 @@ public class PanelOutils extends JPanel implements ActionListener
 		this.btnSelection .addActionListener( this );
 		this.btnPipette   .addActionListener( this );
 		this.btnPot       .addActionListener( this );
+		this.btnMain      .addActionListener( this );
 		this.btnCouleurPot.addActionListener( this );
 		this.btnZoomMoins .addActionListener( this );
 		this.btnZoomPlus  .addActionListener( this );
@@ -105,27 +113,36 @@ public class PanelOutils extends JPanel implements ActionListener
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	public int getCouleurFond() { return this.couleurFond; }
-
-	/* Couleur du pot en RGB, sans la transparence. */
-	public int getCouleurPot() { return this.couleurPot.getRGB() & 0x00FFFFFF; }
-
 	public Outil getOutil()
 	{
 		if ( this.btnPipette.isSelected() ) return Outil.PIPETTE;
 		if ( this.btnPot    .isSelected() ) return Outil.POT;
+		if ( this.btnMain   .isSelected() ) return Outil.MAIN;
 		return Outil.SELECTION;
 	}
+
+	public int getCouleurFond() { return this.couleurFond; }
+
+	/* RGB, sans la transparence. */
+	public int getCouleurPot () { return this.couleurPot.getRGB() & 0x00FFFFFF; }
 
 
 	/* ----------------- */
 	/*  Modificateurs    */
 	/* ----------------- */
-	/* La couleur du fond est affichée en fond du label. */
 	public void setCouleurFond( int rgb )
 	{
+		Color couleur = new Color( rgb & 0x00FFFFFF );
+
 		this.couleurFond = rgb & 0x00FFFFFF;
-		this.lblCouleurFond.setBackground( new Color( this.couleurFond ) );
+		this.lblCouleurFond.setBackground( couleur );
+		this.lblCouleurFond.setForeground( Couleurs.contraste( couleur ) );
+		this.lblCouleurFond.setText      ( Couleurs.texte    ( couleur ) );
+	}
+
+	public void setZoom( int zoom )
+	{
+		this.lblZoom.setText( "x " + zoom );
 	}
 
 
@@ -136,7 +153,8 @@ public class PanelOutils extends JPanel implements ActionListener
 	{
 		Color choix;
 
-		if ( e.getSource() == this.btnSelection || e.getSource() == this.btnPipette || e.getSource() == this.btnPot )
+		if ( e.getSource() == this.btnSelection || e.getSource() == this.btnPipette
+		  || e.getSource() == this.btnPot       || e.getSource() == this.btnMain )
 			this.frameMere.majCurseur( this.getOutil() );
 
 		if ( e.getSource() == this.btnZoomMoins ) this.frameMere.zoomArriere();
@@ -149,8 +167,15 @@ public class PanelOutils extends JPanel implements ActionListener
 			if ( choix != null )
 			{
 				this.couleurPot = choix;
-				this.btnCouleurPot.setBackground( choix );
+				this.afficherCouleurPot();
 			}
 		}
+	}
+
+	private void afficherCouleurPot()
+	{
+		this.btnCouleurPot.setBackground( this.couleurPot );
+		this.btnCouleurPot.setForeground( Couleurs.contraste( this.couleurPot ) );
+		this.btnCouleurPot.setText      ( Couleurs.texte    ( this.couleurPot ) );
 	}
 }

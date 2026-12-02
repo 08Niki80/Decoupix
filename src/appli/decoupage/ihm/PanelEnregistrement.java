@@ -2,24 +2,28 @@ package appli.decoupage.ihm;
 
 import javax.swing.*;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.event.*;
 import java.io.File;
 
-import appli.decoupage.Controleur;
+import appli.decoupage.ControleurDecoupe;
+import appli.utils.Dialogues;
+import appli.utils.Style;
 
 /**
- * Nom et numérotation des fichiers, redimensionnement, et bouton qui enregistre la sélection
- * @author équipe 2: Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
+ * Nom des fichiers, redimensionnement, enregistrement de la sélection et aperçu de la dernière imagette enregistrée
+ * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelEnregistrement extends JPanel implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs  */
 	/* ------------- */
-	private Controleur   ctrl;
-	private FrameDecoupe frameMere;
+	private ControleurDecoupe ctrl;
+	private FrameDecoupe      frameMere;
 
 	private JTextField   txtNomFic;
 	private JTextField   txtNumerotation;
@@ -27,17 +31,18 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	private JTextField   txtLargeur;
 	private JTextField   txtHauteur;
 	private JButton      btnEnregistrer;
+	private PanelApercu  panelApercu;
 
 
 	/* ----------------- */
 	/*  Constructeur(s)  */
 	/* ----------------- */
-	public PanelEnregistrement( Controleur ctrl, FrameDecoupe frameMere )
+	public PanelEnregistrement( ControleurDecoupe ctrl, FrameDecoupe frameMere )
 	{
+		JPanel panelChamps, panelEnregistrement, panelCentreApercu;
+
 		this.ctrl      = ctrl;
 		this.frameMere = frameMere;
-
-		this.setLayout( new GridLayout( 0, 2, 5, 5 ) );
 
 		/* ------------------------- */
 		/*  Création des composants  */
@@ -47,27 +52,39 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		this.cbRedimensionner = new JCheckBox ( "Redimensionner" );
 		this.txtLargeur       = new JTextField( "64", 4 );
 		this.txtHauteur       = new JTextField( "64", 4 );
-		this.btnEnregistrer   = new JButton   ( "Enregistrer" );
+		this.btnEnregistrer   = new JButton   ( "Enregistrer la sélection" );
+		this.panelApercu      = new PanelApercu();
 
 		this.txtLargeur.setEnabled( false );
 		this.txtHauteur.setEnabled( false );
+
+		panelChamps         = new JPanel( new GridLayout( 0, 2, 5, 5 ) );
+		panelEnregistrement = new JPanel( new BorderLayout( 5, 10 ) );
+		panelCentreApercu   = new JPanel( new FlowLayout( FlowLayout.CENTER ) );
 
 
 		/* ------------------------------- */
 		/*  Positionnement des composants  */
 		/* ------------------------------- */
-		this.add( new JLabel( "Nom du fichier :" ) );
-		this.add( this.txtNomFic                    );
-		this.add( new JLabel( "Numérotation :"   ) );
-		this.add( this.txtNumerotation              );
-		this.add( this.cbRedimensionner             );
-		this.add( new JLabel()                      );
-		this.add( new JLabel( "Largeur :"        ) );
-		this.add( this.txtLargeur                   );
-		this.add( new JLabel( "Hauteur :"        ) );
-		this.add( this.txtHauteur                   );
-		this.add( new JLabel()                      );
-		this.add( this.btnEnregistrer               );
+		panelChamps.add( new JLabel( "Nom du fichier" ) );
+		panelChamps.add( this.txtNomFic                  );
+		panelChamps.add( new JLabel( "Numérotation"   ) );
+		panelChamps.add( this.txtNumerotation            );
+		panelChamps.add( this.cbRedimensionner           );
+		panelChamps.add( new JLabel()                    );
+		panelChamps.add( new JLabel( "Largeur"        ) );
+		panelChamps.add( this.txtLargeur                 );
+		panelChamps.add( new JLabel( "Hauteur"        ) );
+		panelChamps.add( this.txtHauteur                 );
+
+		panelEnregistrement.add( panelChamps        , BorderLayout.CENTER );
+		panelEnregistrement.add( this.btnEnregistrer, BorderLayout.SOUTH  );
+
+		panelCentreApercu.add( this.panelApercu );
+
+		this.setLayout( new GridLayout( 1, 1 ) );
+		this.add( Style.empiler( new JComponent[] { Style.section( "Enregistrement", panelEnregistrement ),
+		                                            Style.section( "Dernière imagette", panelCentreApercu   ) } ) );
 
 
 		/* --------------------------- */
@@ -102,9 +119,8 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	}
 
 	/*
-	 * Vérifie la saisie puis demande au contrôleur de découper et d'enregistrer la sélection.
-	 * La numérotation donne le nombre de chiffres : 000 donne nom001.png, nom002.png...
-	 * Sans redimensionnement, la largeur et la hauteur envoyées valent 0.
+	 * Vérifie la saisie puis découpe et enregistre la sélection.
+	 * "000" donne nom001.png, nom002.png... , sans redimensionnement, largeur et hauteur valent 0.
 	 */
 	public void enregistrer()
 	{
@@ -118,19 +134,19 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 		if ( debut == null || debut.x == fin.x || debut.y == fin.y )
 		{
-			this.erreur( "Tracez d'abord une sélection avec l'outil Sélection." );
+			Dialogues.erreur( this.frameMere, "Tracez d'abord une sélection avec l'outil Sélection." );
 			return;
 		}
 
 		if ( nom.isEmpty() )
 		{
-			this.erreur( "Indiquez un nom de fichier." );
+			Dialogues.erreur( this.frameMere, "Indiquez un nom de fichier." );
 			return;
 		}
 
 		if ( !zeros.matches( "0+" ) )
 		{
-			this.erreur( "La numérotation doit être composée de 0 (exemple : 000)." );
+			Dialogues.erreur( this.frameMere, "La numérotation doit être composée de 0 (exemple : 000)." );
 			return;
 		}
 
@@ -145,27 +161,23 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 			if ( largeur <= 0 || hauteur <= 0 )
 			{
-				this.erreur( "La largeur et la hauteur doivent être des entiers positifs." );
+				Dialogues.erreur( this.frameMere, "La largeur et la hauteur doivent être des entiers positifs." );
 				return;
 			}
 		}
 
 		try
 		{
-			fichier = this.ctrl.selectionZone( debut.x, fin.x, debut.y, fin.y, this.frameMere.getCouleurFond(),
-			                                   largeur, hauteur, nom, zeros.length(), System.getProperty( "user.dir" ) );
+			fichier = this.ctrl.decouper( debut.x, debut.y, fin.x, fin.y, this.frameMere.getCouleurFond(),
+			                              largeur, hauteur, nom, zeros.length(), System.getProperty( "user.dir" ) );
 
-			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() );
+			this.panelApercu.setImage( this.ctrl.getDerniereImagette() );
+			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() + ". Tracez la sélection de l'imagette suivante." );
 			this.frameMere.effacerSelection();
 		}
 		catch ( RuntimeException ex )
 		{
-			this.erreur( "Impossible de découper la sélection :\n" + ex.getMessage() );
+			Dialogues.erreur( this.frameMere, "Impossible de découper la sélection :\n" + ex.getMessage() );
 		}
-	}
-
-	private void erreur( String message )
-	{
-		JOptionPane.showMessageDialog( this.frameMere, message, "Erreur", JOptionPane.ERROR_MESSAGE );
 	}
 }
