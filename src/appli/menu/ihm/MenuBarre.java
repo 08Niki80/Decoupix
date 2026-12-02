@@ -13,7 +13,7 @@ import appli.decoupage.ihm.FrameDecoupe;
 public class MenuBarre extends JMenuBar implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private FrameDecoupe frameMere;
 
@@ -31,7 +31,7 @@ public class MenuBarre extends JMenuBar implements ActionListener
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public MenuBarre( FrameDecoupe frameMere )
 	{

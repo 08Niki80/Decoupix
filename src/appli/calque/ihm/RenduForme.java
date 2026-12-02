@@ -20,7 +20,6 @@ public class RenduForme extends DefaultListCellRenderer
 		this.tabIcones = tabIcones;
 	}
 
-	/* Appelée par Swing pour chaque ligne : on garde le texte et on ajoute l'icône du même rang. */
 	public Component getListCellRendererComponent( JList<?> liste, Object valeur, int index, boolean choisi, boolean focus )
 	{
 		super.getListCellRendererComponent( liste, valeur, index, choisi, focus );

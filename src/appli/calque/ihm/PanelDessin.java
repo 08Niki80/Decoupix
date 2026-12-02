@@ -14,14 +14,14 @@ import appli.utils.OutilMain;
 import appli.utils.Point;
 
 /**
- * Image de fond et calques visibles, avec zoom ; applique l'outil au calque actif.
- * Coordonnées de l'image = position de la souris / zoom.
+ * Image de fond et calques visibles, avec zoom
+ * Coordonnées de l'image = position de la souris / zoom
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelDessin extends JPanel
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private Controleur  ctrl;
 	private FrameCalque frameMere;
@@ -36,7 +36,7 @@ public class PanelDessin extends JPanel
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public PanelDessin( Controleur ctrl, FrameCalque frameMere )
 	{
@@ -61,7 +61,6 @@ public class PanelDessin extends JPanel
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	/* Taille de l'image zoomée : c'est elle qui fait apparaître les barres de défilement. */
 	public Dimension getPreferredSize()
 	{
 		BufferedImage image = this.ctrl.getImage();
@@ -123,8 +122,7 @@ public class PanelDessin extends JPanel
 	}
 
 	/*
-	 * Fond (ou blanc s'il est caché), puis calques visibles du plus loin au plus proche.
-	 * En rouge : le tracé point par point en cours (dernier point et trait fantôme vers la souris)
+	 * En rouge : le tracé point par point en cours
 	 * et l'aperçu du rectangle ou du cercle pendant qu'on le glisse.
 	 */
 	public void paintComponent( Graphics g )
@@ -185,7 +183,6 @@ public class PanelDessin extends JPanel
 		return coordonnee * this.zoom + this.zoom / 2;
 	}
 
-	/* Crayon : couleur choisie, rendue opaque. Gomme : 0, c'est-à-dire transparent. */
 	private int couleurTrace()
 	{
 		if ( this.frameMere.getOutil() == Outil.GOMME ) return 0;
@@ -193,7 +190,6 @@ public class PanelDessin extends JPanel
 		return this.frameMere.getCouleur() | 0xFF000000;
 	}
 
-	/* Un calque caché ne peut pas être modifié : on ne dessinerait pas ce qu'on voit. */
 	private void appuyer( int x, int y )
 	{
 		int actif     = this.frameMere.getCalqueActif();
@@ -247,7 +243,6 @@ public class PanelDessin extends JPanel
 		this.repaint();
 	}
 
-	/* Fin du glisser : le rectangle ou le cercle est tracé pour de bon dans le calque. */
 	private void relacher( int x, int y )
 	{
 		int actif     = this.frameMere.getCalqueActif();
@@ -267,7 +262,6 @@ public class PanelDessin extends JPanel
 		this.frameMere.majAffichage();
 	}
 
-	/* Clic droit ou bouton "Finir le trait" : le prochain point ne sera pas relié au précédent. */
 	public void finirTrait()
 	{
 		this.ctrl.finirTrait( this.frameMere.getCalqueActif() );

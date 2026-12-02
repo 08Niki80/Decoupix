@@ -18,7 +18,7 @@ import appli.utils.Style;
 public class FrameCalque extends JFrame
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private Controleur   ctrl;
 	private PanelDessin  panelDessin;
@@ -30,7 +30,7 @@ public class FrameCalque extends JFrame
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public FrameCalque( Controleur ctrl )
 	{
@@ -77,13 +77,13 @@ public class FrameCalque extends JFrame
 	/* ----------------- */
 	/*  Accesseurs       */
 	/* ----------------- */
-	public Outil   getOutil       ()               { return this.panelOutils .getOutil       ();          }
-	public Forme   getForme       ()               { return this.panelOutils .getForme       ();          }
-	public int     getCouleur     ()               { return this.panelOutils .getCouleur     ();          }
-	public int     getEpaisseur   ()               { return this.panelOutils .getEpaisseur   ();          }
-	public int     getCalqueActif ()               { return this.panelCalques.getCalqueActif ();          }
-	public boolean isFondVisible  ()               { return this.panelCalques.isFondVisible  ();          }
-	public int     getNbCalques   ()               { return this.ctrl        .getNbCalques   ();          }
+	public Outil   getOutil       ()                { return this.panelOutils .getOutil       ()           ; }
+	public Forme   getForme       ()                { return this.panelOutils .getForme       ()           ; }
+	public int     getCouleur     ()                { return this.panelOutils .getCouleur     ()           ; }
+	public int     getEpaisseur   ()                { return this.panelOutils .getEpaisseur   ()           ; }
+	public int     getCalqueActif ()                { return this.panelCalques.getCalqueActif ()           ; }
+	public boolean isFondVisible  ()                { return this.panelCalques.isFondVisible  ()           ; }
+	public int     getNbCalques   ()                { return this.ctrl        .getNbCalques   ()           ; }
 	public String  getNomCalque   ( int numCalque ) { return this.ctrl        .getNomCalque   ( numCalque ); }
 	public boolean isCalqueVisible( int numCalque ) { return this.ctrl        .isCalqueVisible( numCalque ); }
 	public int     getOpacite     ( int numCalque ) { return this.ctrl        .getOpacite     ( numCalque ); }
@@ -92,7 +92,6 @@ public class FrameCalque extends JFrame
 	/* ----------------- */
 	/*  Affichage        */
 	/* ----------------- */
-	/* Redessine, et "Finir le trait" n'est cliquable que pendant un tracé point par point. */
 	public void majAffichage()
 	{
 		this.panelDessin.repaint();
@@ -106,7 +105,6 @@ public class FrameCalque extends JFrame
 	public void zoomArriere() { this.panelDessin.zoomArriere(); }
 	public void finirTrait () { this.panelDessin.finirTrait (); }
 
-	/* Changer d'outil ou de forme termine le tracé point par point en cours. */
 	public void changerOutil( Outil outil )
 	{
 		this.panelDessin.majCurseur( outil );
@@ -148,7 +146,6 @@ public class FrameCalque extends JFrame
 		this.afficherMessage  ( this.getNomCalque( numCalque - 1 ) + " passe derrière." );
 	}
 
-	/* Après l'échange de deux calques, le calque actif reste le même calque. */
 	private void suivreCalqueActif( int num1, int num2 )
 	{
 		int actif = this.getCalqueActif();
@@ -202,7 +199,6 @@ public class FrameCalque extends JFrame
 	/* ----------------- */
 	/*  Fichiers         */
 	/* ----------------- */
-	/* Fichier > Ouvrir : une image, ou un .calc qui se charge dans le calque actif. */
 	public void choisirImage()
 	{
 		File fichier = Dialogues.choisirImage( this );
@@ -228,7 +224,6 @@ public class FrameCalque extends JFrame
 		this.afficherMessage( "Image ouverte : " + fichier.getName() + ". Choisissez un outil et une forme, puis dessinez." );
 	}
 
-	/* Sans image ouverte, le .calc s'ouvre sur un fond blanc de sa taille. */
 	private void ouvrirCalque( File fichier )
 	{
 		boolean sansImage = this.ctrl.getImage() == null;
@@ -250,7 +245,6 @@ public class FrameCalque extends JFrame
 		this.afficherMessage( fichier.getName() + " chargé dans " + this.getNomCalque( this.getCalqueActif() ) + " (Ctrl+Z pour annuler)" );
 	}
 
-	/* Fichier > Enregistrer le calque actif : perso_calque1.calc par défaut. */
 	public void enregistrerCalque()
 	{
 		int  actif   = this.getCalqueActif();
@@ -264,7 +258,6 @@ public class FrameCalque extends JFrame
 			Dialogues.erreur( this, "Impossible d'enregistrer le calque." );
 	}
 
-	/* Nom proposé : nom de l'image + "_" + suffixe ; l'extension est rajoutée si on l'a effacée. Null si annulé. */
 	private File choisirEnregistrement( String suffixe, String extension )
 	{
 		JFileChooser choix;
@@ -287,7 +280,6 @@ public class FrameCalque extends JFrame
 		return fichier;
 	}
 
-	/* Vrai si rien n'est à perdre, ou si l'utilisateur accepte de perdre ses modifications. */
 	private boolean confirmerPerte()
 	{
 		if ( !this.ctrl.isModifie() ) return true;
@@ -302,7 +294,6 @@ public class FrameCalque extends JFrame
 		if ( this.confirmerPerte() ) System.exit( 0 );
 	}
 
-	/* Menu Mode > Découpage, après avoir prévenu si des calques ne sont pas enregistrés. */
 	public void changerMode()
 	{
 		if ( this.confirmerPerte() ) this.ctrl.changerMode();
@@ -312,7 +303,6 @@ public class FrameCalque extends JFrame
 	/* ----------------- */
 	/*  Classe interne   */
 	/* ----------------- */
-	/* La croix de la fenêtre passe par quitter(), pour prévenir avant de perdre le dessin. */
 	private class GereFenetre extends WindowAdapter
 	{
 		public void windowClosing( WindowEvent e )

@@ -20,7 +20,6 @@ public class Calqueur
 	private Source       pressePapier;
 
 
-	/* Fond lu dans le fichier (getImage() renvoie null si ce n'est pas une image). */
 	public Calqueur( String nomFic )
 	{
 		this.source = new Source( nomFic );
@@ -28,7 +27,6 @@ public class Calqueur
 		if ( this.source.getImage() != null ) this.creerCalques();
 	}
 
-	/* Fond blanc, quand on ouvre un .calc sans image. */
 	public Calqueur( int largeur, int hauteur )
 	{
 		this.source = new Source( largeur, hauteur );
@@ -52,7 +50,6 @@ public class Calqueur
 	public BufferedImage getImage   () { return this.source.getImage(); }
 	public int           getNbCalques() { return this.lstCalques.size(); }
 
-	/* Au moins un calque modifié depuis son dernier enregistrement. */
 	public boolean isModifie()
 	{
 		for ( Calque calque : this.lstCalques )
@@ -78,7 +75,6 @@ public class Calqueur
 	}
 
 
-	/* Faux si le calque est déjà tout devant. */
 	public boolean avancerCalque( int num )
 	{
 		if ( num >= this.lstCalques.size() - 1 ) return false;
@@ -87,7 +83,6 @@ public class Calqueur
 		return true;
 	}
 
-	/* Faux si le calque est déjà tout derrière. */
 	public boolean reculerCalque( int num )
 	{
 		if ( num <= 0 ) return false;
@@ -161,7 +156,6 @@ public class Calqueur
 		this.pressePapier = this.lstCalques.get( num ).getSource().copier();
 	}
 
-	/* Faux si rien n'a encore été copié. */
 	public boolean coller( int num )
 	{
 		if ( this.pressePapier == null ) return false;
@@ -176,7 +170,6 @@ public class Calqueur
 		this.lstCalques.get( num ).charger( dessin );
 	}
 
-	/* Fichier .calc : le dessin du calque, au format PNG. */
 	public boolean enregistrerCalque( int num, String nomFichier )
 	{
 		if ( !this.lstCalques.get( num ).getSource().sauvegarder( nomFichier ) ) return false;

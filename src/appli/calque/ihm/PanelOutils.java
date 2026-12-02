@@ -25,7 +25,7 @@ public class PanelOutils extends JPanel implements ActionListener
 
 
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private FrameCalque       frameMere;
 
@@ -48,7 +48,7 @@ public class PanelOutils extends JPanel implements ActionListener
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public PanelOutils( FrameCalque frameMere )
 	{
@@ -150,7 +150,6 @@ public class PanelOutils extends JPanel implements ActionListener
 		return Outil.CRAYON;
 	}
 
-	/* La liste a le même ordre que l'enum Forme. */
 	public Forme getForme()
 	{
 		if ( this.cbForme.getSelectedIndex() < 0 ) return Forme.POINTS;
@@ -158,10 +157,8 @@ public class PanelOutils extends JPanel implements ActionListener
 		return Forme.values()[ this.cbForme.getSelectedIndex() ];
 	}
 
-	/* RGB, sans la transparence. */
 	public int getCouleur() { return this.couleur.getRGB() & 0x00FFFFFF; }
 
-	/* Valeur choisie ou tapée (lue même sans Entrée), entre 1 et 50 ; 1 si ce n'est pas un nombre. */
 	public int getEpaisseur()
 	{
 		int epaisseur;
@@ -214,7 +211,6 @@ public class PanelOutils extends JPanel implements ActionListener
 		}
 	}
 
-	/* La gomme n'a que Libre et Points ; le pot et la main n'ont pas de forme. */
 	private void majFormes()
 	{
 		String[] formes = FORMES_CRAYON;

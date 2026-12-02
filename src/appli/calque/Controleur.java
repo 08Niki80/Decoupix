@@ -25,7 +25,6 @@ public class Controleur
 		this.frameCalque = new FrameCalque( this );
 	}
 
-	/* Menu Mode > Découpage : la fenêtre se ferme et le mode Découpage s'ouvre. */
 	public void changerMode()
 	{
 		this.frameCalque.dispose();
@@ -33,7 +32,6 @@ public class Controleur
 	}
 
 
-	/* Faux si le fichier n'est pas une image (l'image en cours est gardée). */
 	public boolean chargerImage( String nomFic )
 	{
 		Calqueur nouveau = new Calqueur( nomFic );
@@ -44,7 +42,6 @@ public class Controleur
 		return true;
 	}
 
-	/* Charge un .calc dans le calque ; sans image ouverte, un fond blanc à sa taille est créé. */
 	public boolean ouvrirCalque( String nomFic, int num )
 	{
 		Source dessin = new Source( nomFic );
