@@ -76,7 +76,7 @@ public class PanelOutils extends JPanel implements ActionListener
 		this.cbForme.setSelectedIndex( Forme.POINTS.ordinal() );
 		this.cbForme.setRenderer( new RenduForme( FORMES_CRAYON, this.tabIconesFormes ) );
 
-		this.btnFinirTrait = new JButton( "Finir le trait" );
+		this.btnFinirTrait = new JButton( "Finir le trait (clic droit)" );
 		this.btnFinirTrait.setEnabled( false );
 
 		panelTrait       = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
