@@ -18,7 +18,7 @@ import appli.utils.Style;
 public class PanelMenu extends JPanel implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private Controleur ctrl;
 
@@ -27,7 +27,7 @@ public class PanelMenu extends JPanel implements ActionListener
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public PanelMenu( Controleur ctrl )
 	{

@@ -11,14 +11,14 @@ import appli.menu.Controleur;
 public class FrameMenu extends JFrame
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private Controleur ctrl;
 	private PanelMenu  panelMenu;
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur  */
 	/* ----------------- */
 	public FrameMenu( Controleur ctrl )
 	{
