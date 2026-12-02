@@ -5,13 +5,13 @@ import javax.swing.*;
 import java.awt.event.*;
 
 /**
- * Barre de menus du mode Calque (le menu Mode passe au mode Découpage)
+ * Barre de menus du mode Calque 
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class MenuBarre extends JMenuBar implements ActionListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private FrameCalque frameMere;
 
@@ -32,7 +32,7 @@ public class MenuBarre extends JMenuBar implements ActionListener
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public MenuBarre( FrameCalque frameMere )
 	{

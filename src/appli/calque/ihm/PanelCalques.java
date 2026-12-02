@@ -14,14 +14,14 @@ import appli.utils.Icones;
 import appli.utils.Style;
 
 /**
- * Oeil de l'image de fond, puis les 3 calques du plus proche (en haut) au plus loin,
+ * Oeil de l'image de fond, puis les 3 calques du plus proche au plus loin,
  * puis l'opacité, la copie, le collage et le vidage du calque actif
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelCalques extends JPanel implements ActionListener, ChangeListener
 {
 	/* ------------- */
-	/*  Attribut(s)  */
+	/*  Attributs    */
 	/* ------------- */
 	private FrameCalque         frameMere;
 
@@ -43,7 +43,7 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 
 
 	/* ----------------- */
-	/*  Constructeur(s)  */
+	/*  Constructeur     */
 	/* ----------------- */
 	public PanelCalques( FrameCalque frameMere )
 	{
@@ -55,8 +55,8 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 		/* ------------------------- */
 		/*  Création des composants  */
 		/* ------------------------- */
-		panelFond        = new JPanel( new BorderLayout( 5, 5 ) );
-		this.btnOeilFond = new JToggleButton( Icones.icone( "oeil_ferme.png" ), true );
+		panelFond          = new JPanel( new BorderLayout( 5, 5 ) );
+		this.btnOeilFond   = new JToggleButton( Icones.icone( "oeil_ferme.png" ), true );
 		this.btnOeilFond.setSelectedIcon( Icones.icone( "oeil.png" ) );
 
 		this.panelListe    = new JPanel( new GridLayout( 0, 1, 5, 5 ) );
@@ -65,15 +65,15 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 		this.lstBtnAvancer = new ArrayList<JButton>();
 		this.lstBtnReculer = new ArrayList<JButton>();
 
-		panelOpacite    = new JPanel( new BorderLayout( 5, 5 ) );
-		this.lblOpacite = new JLabel( "Opacité : 100 %" );
-		this.sldOpacite = new JSlider( 0, 100, 100 );
+		panelOpacite       = new JPanel( new BorderLayout( 5, 5 ) );
+		this.lblOpacite    = new JLabel( "Opacité : 100 %" );
+		this.sldOpacite    = new JSlider( 0, 100, 100 );
 
-		panelBas          = new JPanel( new BorderLayout( 5, 5 ) );
-		panelCopierColler = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
-		this.btnCopier    = new JButton( "Copier", Icones.icone( "copier.png" ) );
-		this.btnColler    = new JButton( "Coller", Icones.icone( "coller.png" ) );
-		this.btnEffacer   = new JButton( Icones.icone( "balai.png" ) );
+		panelBas           = new JPanel( new BorderLayout( 5, 5 ) );
+		panelCopierColler  = new JPanel( new GridLayout( 1, 2, 5, 5 ) );
+		this.btnCopier     = new JButton( "Copier", Icones.icone( "copier.png" ) );
+		this.btnColler     = new JButton( "Coller", Icones.icone( "coller.png" ) );
+		this.btnEffacer    = new JButton( Icones.icone( "balai.png" ) );
 
 		panelContenu = new JPanel( new BorderLayout( 5, 5 ) );
 
@@ -123,7 +123,6 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 	/* ----------------- */
 	/*  Modificateurs    */
 	/* ----------------- */
-	/* Le curseur d'opacité reprend la valeur du nouveau calque actif. */
 	public void setCalqueActif( int numCalque )
 	{
 		this.calqueActif = numCalque;
@@ -136,8 +135,9 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 	/*  Autres méthodes  */
 	/* ----------------- */
 	/*
-	 * Reconstruit les lignes (oeil, nom, crayon du calque actif, flèches devant / derrière).
-	 * Les listes de boutons suivent l'ordre des calques ; l'affichage est inversé pour avoir le plus proche en haut.
+	 * Reconstruit les lignes
+	 * Les listes de boutons suivent l'ordre des calques
+	 * L'affichage est inversé pour avoir le plus proche en haut
 	 */
 	private void majListe()
 	{
@@ -223,7 +223,6 @@ public class PanelCalques extends JPanel implements ActionListener, ChangeListen
 		if ( e.getSource() == this.btnEffacer  ) this.frameMere.effacer     ();
 	}
 
-	/* Curseur d'opacité : appelée à chaque mouvement, l'image se met à jour pendant qu'on glisse. */
 	public void stateChanged( ChangeEvent e )
 	{
 		this.lblOpacite.setText( "Opacité : " + this.sldOpacite.getValue() + " %" );
