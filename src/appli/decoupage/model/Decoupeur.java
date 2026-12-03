@@ -63,10 +63,10 @@ public class Decoupeur
 
 	/*
 	 * Découpe le plus petit rectangle de la sélection qui contient tous les pixels autres que le fond,
-	 * le redimensionne si une taille est demandée (largeurDim et hauteurDim > 0), puis l'enregistre.
+	 * le redimensionne si une taille est demandée (largeurDim et hauteurDim > 0), puis l'enregistre au format demandé ("png" ou "gif").
 	 */
 	public File decouper( int x1, int y1, int x2, int y2, int couleurFond, int largeurDim, int hauteurDim,
-	                      String nomBase, int nbZeros, String dossierSortie )
+	                      String nomBase, int nbZeros, String format, String dossierSortie )
 	{
 		int    debutX = Math.max( 0, Math.min( x1, x2 ) );
 		int    finX   = Math.min( this.source.getLargeur() - 1, Math.max( x1, x2 ) );
@@ -99,15 +99,15 @@ public class Decoupeur
 			imagette = imagette.redimensionner( largeurDim, hauteurDim );
 
 		this.derniereImagette = imagette;
-		return this.sauvegarder( imagette, nomBase, nbZeros, dossierSortie );
+		return this.sauvegarder( imagette, nomBase, nbZeros, format, dossierSortie );
 	}
 
-	/* nomBase + numéro sur nbZeros chiffres : perso001.png, perso002.png... */
-	private File sauvegarder( Source imagette, String nomBase, int nbZeros, String dossierSortie )
+	/* nomBase + numéro sur nbZeros chiffres + extension : perso001.png, perso002.gif... */
+	private File sauvegarder( Source imagette, String nomBase, int nbZeros, String format, String dossierSortie )
 	{
-		File fichier = new File( dossierSortie, nomBase + String.format( "%0" + nbZeros + "d", this.numeroImagette ) + ".png" );
+		File fichier = new File( dossierSortie, nomBase + String.format( "%0" + nbZeros + "d", this.numeroImagette ) + "." + format );
 
-		if ( !imagette.sauvegarder( fichier.getPath() ) ) throw new IllegalStateException( "Impossible d'écrire " + fichier.getPath() );
+		if ( !imagette.sauvegarder( fichier.getPath(), format ) ) throw new IllegalStateException( "Impossible d'écrire " + fichier.getPath() );
 
 		this.numeroImagette++;
 		return fichier;

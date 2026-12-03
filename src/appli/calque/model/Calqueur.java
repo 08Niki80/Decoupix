@@ -172,7 +172,7 @@ public class Calqueur
 
 	public boolean enregistrerCalque( int num, String nomFichier )
 	{
-		if ( !this.lstCalques.get( num ).getSource().sauvegarder( nomFichier ) ) return false;
+		if ( !this.lstCalques.get( num ).getSource().sauvegarder( nomFichier, "png" ) ) return false;
 
 		this.lstCalques.get( num ).setModifie( false );
 		return true;

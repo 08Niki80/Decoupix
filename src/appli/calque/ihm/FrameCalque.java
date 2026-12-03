@@ -70,6 +70,7 @@ public class FrameCalque extends JFrame
 		this.setDefaultCloseOperation( JFrame.DO_NOTHING_ON_CLOSE );
 		this.addWindowListener( new GereFenetre() );
 		this.setLocationRelativeTo( null );
+		this.setExtendedState( JFrame.MAXIMIZED_BOTH );
 		this.setVisible( true );
 	}
 

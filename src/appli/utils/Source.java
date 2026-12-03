@@ -200,12 +200,12 @@ public class Source
 		}
 	}
 
-	/* Enregistre au format PNG, quelle que soit l'extension du fichier (.png, .calc...). */
-	public boolean sauvegarder( String fic )
+	/* Enregistre au format donné ("png" ou "gif"), quelle que soit l'extension du fichier (.png, .calc...). */
+	public boolean sauvegarder( String fic, String format )
 	{
 		try
 		{
-			return ImageIO.write( this.biSource, "png", new File( fic ) );
+			return ImageIO.write( this.biSource, format, new File( fic ) );
 		}
 		catch ( Exception e )
 		{

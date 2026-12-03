@@ -50,8 +50,8 @@ public class ControleurDecoupe
 	public boolean annuler()                            { return this.decoupeur != null && this.decoupeur.annuler();                }
 
 	public File decouper( int x1, int y1, int x2, int y2, int couleurFond, int largeur, int hauteur,
-	                      String nomBase, int nbZeros, String dossierSortie )
+	                      String nomBase, int nbZeros, String format, String dossierSortie )
 	{
-		return this.decoupeur.decouper( x1, y1, x2, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, dossierSortie );
+		return this.decoupeur.decouper( x1, y1, x2, y2, couleurFond, largeur, hauteur, nomBase, nbZeros, format, dossierSortie );
 	}
 }

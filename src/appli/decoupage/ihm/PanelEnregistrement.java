@@ -14,7 +14,7 @@ import appli.utils.Dialogues;
 import appli.utils.Style;
 
 /**
- * Nom des fichiers, redimensionnement, enregistrement de la sélection et aperçu de la dernière imagette enregistrée
+ * Nom et format des fichiers, redimensionnement, enregistrement de la sélection et aperçu de la dernière imagette enregistrée
  * @author Gutu Nichita, Lucas Leprevost, Laurent Descourtis, Yann Agbehonou
  */
 public class PanelEnregistrement extends JPanel implements ActionListener
@@ -25,13 +25,14 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 	private ControleurDecoupe ctrl;
 	private FrameDecoupe      frameMere;
 
-	private JTextField   txtNomFic;
-	private JTextField   txtNumerotation;
-	private JCheckBox    cbRedimensionner;
-	private JTextField   txtLargeur;
-	private JTextField   txtHauteur;
-	private JButton      btnEnregistrer;
-	private PanelApercu  panelApercu;
+	private JTextField        txtNomFic;
+	private JTextField        txtNumerotation;
+	private JComboBox<String> cbFormat;
+	private JCheckBox         cbRedimensionner;
+	private JTextField        txtLargeur;
+	private JTextField        txtHauteur;
+	private JButton           btnEnregistrer;
+	private PanelApercu       panelApercu;
 
 
 	/* ----------------- */
@@ -49,6 +50,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		/* ------------------------- */
 		this.txtNomFic        = new JTextField( 10 );
 		this.txtNumerotation  = new JTextField( "000", 10 );
+		this.cbFormat         = new JComboBox<String>( new String[] { "png", "gif" } );
 		this.cbRedimensionner = new JCheckBox ( "Redimensionner" );
 		this.txtLargeur       = new JTextField( "64", 4 );
 		this.txtHauteur       = new JTextField( "64", 4 );
@@ -70,6 +72,8 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		panelChamps.add( this.txtNomFic                  );
 		panelChamps.add( new JLabel( "Numérotation"   ) );
 		panelChamps.add( this.txtNumerotation            );
+		panelChamps.add( new JLabel( "Format"         ) );
+		panelChamps.add( this.cbFormat                   );
 		panelChamps.add( this.cbRedimensionner           );
 		panelChamps.add( new JLabel()                    );
 		panelChamps.add( new JLabel( "Largeur"        ) );
@@ -120,7 +124,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 
 	/*
 	 * Vérifie la saisie puis découpe et enregistre la sélection.
-	 * "000" donne nom001.png, nom002.png... , sans redimensionnement, largeur et hauteur valent 0.
+	 * "000" et png donnent nom001.png, nom002.png... , sans redimensionnement, largeur et hauteur valent 0.
 	 */
 	public void enregistrer()
 	{
@@ -128,6 +132,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		Point  fin     = this.frameMere.getFinSelection();
 		String nom     = this.txtNomFic      .getText().trim();
 		String zeros   = this.txtNumerotation.getText().trim();
+		String format  = (String) this.cbFormat.getSelectedItem();
 		int    largeur = 0;
 		int    hauteur = 0;
 		File   fichier;
@@ -169,7 +174,7 @@ public class PanelEnregistrement extends JPanel implements ActionListener
 		try
 		{
 			fichier = this.ctrl.decouper( debut.x, debut.y, fin.x, fin.y, this.frameMere.getCouleurFond(),
-			                              largeur, hauteur, nom, zeros.length(), System.getProperty( "user.dir" ) );
+			                              largeur, hauteur, nom, zeros.length(), format, System.getProperty( "user.dir" ) );
 
 			this.panelApercu.setImage( this.ctrl.getDerniereImagette() );
 			this.frameMere.afficherMessage( "Enregistré : " + fichier.getAbsolutePath() + ". Tracez la sélection de l'imagette suivante." );

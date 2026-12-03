@@ -68,6 +68,7 @@ public class FrameDecoupe extends JFrame
 		/* --------------------------- */
 		this.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 		this.setLocationRelativeTo( null );
+		this.setExtendedState( JFrame.MAXIMIZED_BOTH );
 		this.setVisible( true );
 	}
 
