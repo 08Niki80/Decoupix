@@ -1,7 +1,7 @@
 package appli.calque;
 
 import java.awt.image.BufferedImage;
-
+import appli.menu.ControleurMenu;
 import appli.calque.ihm.FrameCalque;
 import appli.calque.model.Calqueur;
 import appli.utils.Point;
@@ -14,12 +14,13 @@ import appli.utils.Source;
  */
 public class ControleurCalque
 {
-	private appli.menu.ControleurMenu ctrlMenu;
+	private ControleurMenu ctrlMenu;
 	private FrameCalque           frameCalque;
 	private Calqueur              calqueur;
 
 
-	public ControleurCalque( appli.menu.ControleurMenu ctrlMenu )
+
+	public ControleurCalque( ControleurMenu ctrlMenu )
 	{
 		this.ctrlMenu    = ctrlMenu;
 		this.frameCalque = new FrameCalque( this );

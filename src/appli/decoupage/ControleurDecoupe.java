@@ -1,5 +1,6 @@
 package appli.decoupage;
 
+import appli.menu.ControleurMenu;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
@@ -12,12 +13,12 @@ import appli.decoupage.model.Decoupeur;
  */
 public class ControleurDecoupe
 {
-	private appli.menu.ControleurMenu ctrlMenu;
+	private ControleurMenu ctrlMenu;
 	private FrameDecoupe          frameDecoupe;
 	private Decoupeur             decoupeur;
 
 
-	public ControleurDecoupe( appli.menu.ControleurMenu ctrlMenu )
+	public ControleurDecoupe( ControleurMenu ctrlMenu )
 	{
 		this.ctrlMenu     = ctrlMenu;
 		this.frameDecoupe = new FrameDecoupe( this );

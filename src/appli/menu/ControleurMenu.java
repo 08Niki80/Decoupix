@@ -1,5 +1,7 @@
 package appli.menu;
 
+import appli.decoupage.ControleurDecoupe;
+import appli.calque.ControleurCalque;
 import appli.menu.ihm.FrameMenu;
 
 /**
@@ -20,12 +22,12 @@ public class ControleurMenu
 	public void initDecouper()
 	{
 		this.frameMenu.dispose();
-		new appli.decoupage.ControleurDecoupe( this );
+		new ControleurDecoupe( this );
 	}
 
 	public void initCalquer()
 	{
 		this.frameMenu.dispose();
-		new appli.calque.ControleurCalque( this );
+		new ControleurCalque( this );
 	}
 }
